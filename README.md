@@ -14,5 +14,7 @@ make run ARGS="--help"
 make check         # lint, format, mypy --strict, import contracts, tests with coverage
 ```
 
+Check messages with `commit-cli check "feat: add x"` or, in CI, `commit-cli check-range origin/main..HEAD`.
+
 Every command accepts `--json` and `--help`. Exit codes: 0 ok, 1 the operation failed,
 2 invalid command line.
