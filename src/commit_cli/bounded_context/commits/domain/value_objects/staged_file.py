@@ -14,10 +14,12 @@ class StagedFile(FrozenObject):
     Attributes:
         path: POSIX path relative to the repository root (the new path for renames).
         status: How the file changed.
+        previous_path: Old path of a rename; `None` for every other status.
     """
 
     path: str
     status: FileStatus
+    previous_path: str | None = None
 
     @field_validator("path")
     @classmethod

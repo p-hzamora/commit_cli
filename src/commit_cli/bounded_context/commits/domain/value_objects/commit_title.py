@@ -21,6 +21,25 @@ class CommitTitle(FrozenObject):
     scope: str | None
     subject: str | None
 
+    @staticmethod
+    def compose(type_token: str | None, scope: str | None, subject: str) -> str:
+        """Join the parts into `type(scope): subject` or `type: subject`.
+
+        A missing type becomes an empty token, so the rules (R1, R6) report it.
+
+        Args:
+            type_token: The commit type, or `None` when it was never chosen.
+            scope: The scope, or `None` / empty for none.
+            subject: The description after `": "`.
+
+        Returns:
+            The title, not yet judged.
+        """
+        head: str = type_token or ""
+        if scope:
+            head += f"({scope})"
+        return f"{head}{_SUBJECT_SEPARATOR}{subject}"
+
     @classmethod
     def parse(cls, title: str) -> CommitTitle:
         """Split a title without judging it.

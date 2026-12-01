@@ -92,6 +92,12 @@ class GitStagedChangesReaderAdapter(IStagedChangesReader):
                     {"status": status, "path": paths[-1] if paths else ""},
                     next_steps=["Resolve conflicts or unstage that path, then run `plan` again."],
                 )
-            files.append(StagedFile(path=paths[-1], status=_STATUSES[letter]))
+            files.append(
+                StagedFile(
+                    path=paths[-1],
+                    status=_STATUSES[letter],
+                    previous_path=paths[0] if letter == "R" else None,
+                )
+            )
             index += width
         return tuple(files)

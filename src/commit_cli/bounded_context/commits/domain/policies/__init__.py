@@ -8,6 +8,7 @@ from .commit_planning_policy import (
     CommitPlanningPolicy,
 )
 from .file_classification_policy import FileClassificationPolicy
+from .plan_coverage_policy import PlanCoveragePolicy
 from .scope_policy import ScopePolicy
 
 __all__ = [
@@ -17,5 +18,6 @@ __all__ = [
     "CommitMessagePolicy",
     "CommitPlanningPolicy",
     "FileClassificationPolicy",
+    "PlanCoveragePolicy",
     "ScopePolicy",
 ]

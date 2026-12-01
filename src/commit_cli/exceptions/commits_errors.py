@@ -21,10 +21,28 @@ class InvalidStagedPathError(DomainException):
     __error_code__ = "COMMITS_031_INVALID_STAGED_PATH"
 
 
+class PlanTitlesInvalidError(DomainException):
+    """At least one planned commit title breaks a rule; `metadata.commits` lists them."""
+
+    __error_code__ = "COMMITS_060_PLAN_TITLES_INVALID"
+
+
 class NothingStagedError(ApplicationException):
     """The index holds no staged change to plan."""
 
     __error_code__ = "COMMITS_130_NOTHING_STAGED"
+
+
+class PlanDoesNotMatchStagedError(ApplicationException):
+    """The plan's files and the staged files differ; `metadata.missing` and `metadata.extra`."""
+
+    __error_code__ = "COMMITS_160_PLAN_DOES_NOT_MATCH_STAGED"
+
+
+class PlanPathInMultipleGroupsError(ApplicationException):
+    """A path appears more than once in the plan; `metadata.duplicated` lists them."""
+
+    __error_code__ = "COMMITS_161_PLAN_PATH_IN_MULTIPLE_GROUPS"
 
 
 class GitNotAvailableError(InfrastructureException):
@@ -61,3 +79,9 @@ class OutputFileWriteError(InfrastructureException):
     """The `--output` file could not be written."""
 
     __error_code__ = "COMMITS_234_OUTPUT_FILE_WRITE_FAILED"
+
+
+class CommitFailedError(InfrastructureException):
+    """Creating a commit failed (a git step or a hook); earlier commits of the plan stay."""
+
+    __error_code__ = "COMMITS_260_COMMIT_FAILED"

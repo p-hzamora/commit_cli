@@ -1,5 +1,6 @@
 """Handlers: one per use case."""
 
+from .commands import ExecuteCommitPlanCommand, ExecuteCommitPlanHandler, PlannedGroupInput
 from .queries import (
     CheckCommitMessageHandler,
     CheckCommitMessageQuery,
@@ -10,6 +11,9 @@ from .queries import (
 )
 
 __all__ = [
+    "ExecuteCommitPlanCommand",
+    "ExecuteCommitPlanHandler",
+    "PlannedGroupInput",
     "CheckCommitMessageHandler",
     "CheckCommitMessageQuery",
     "CheckCommitRangeHandler",

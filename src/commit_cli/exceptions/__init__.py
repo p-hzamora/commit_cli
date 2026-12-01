@@ -8,6 +8,7 @@ from .base import (
     InterfaceException,
 )
 from .commits_errors import (
+    CommitFailedError,
     CommitMessageRulesViolatedError,
     GitCommandFailedError,
     GitNotAvailableError,
@@ -17,14 +18,20 @@ from .commits_errors import (
     NotAGitRepositoryError,
     NothingStagedError,
     OutputFileWriteError,
+    PlanDoesNotMatchStagedError,
+    PlanPathInMultipleGroupsError,
+    PlanTitlesInvalidError,
     UnsupportedStagedChangeError,
 )
 from .exit_code_enum import ExitCodeEnum
 from .interface_errors import (
     CheckInputConflictError,
     CheckInputMissingError,
+    ConfirmationRequiredError,
     MessageFileUnreadableError,
     OutputPathInvalidError,
+    PlanFileInvalidError,
+    PlanFileUnreadableError,
     SkillGuideNotFoundError,
 )
 
@@ -33,7 +40,9 @@ __all__ = [
     "ApplicationException",
     "CheckInputConflictError",
     "CheckInputMissingError",
+    "CommitFailedError",
     "CommitMessageRulesViolatedError",
+    "ConfirmationRequiredError",
     "DomainException",
     "ExitCodeEnum",
     "GitCommandFailedError",
@@ -48,6 +57,11 @@ __all__ = [
     "NothingStagedError",
     "OutputFileWriteError",
     "OutputPathInvalidError",
+    "PlanDoesNotMatchStagedError",
+    "PlanFileInvalidError",
+    "PlanFileUnreadableError",
+    "PlanPathInMultipleGroupsError",
+    "PlanTitlesInvalidError",
     "SkillGuideNotFoundError",
     "UnsupportedStagedChangeError",
 ]

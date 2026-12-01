@@ -1,6 +1,8 @@
 """Run one git command: no shell, bounded time, errors translated."""
 
+import os
 import subprocess
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -46,12 +48,21 @@ class GitRunner:
         """Directory git runs in."""
         return self._working_directory or Path.cwd()
 
-    def run(self, args: list[str], *, stdin: str | None = None) -> GitResult:
+    def run(
+        self,
+        args: list[str],
+        *,
+        stdin: str | None = None,
+        env: Mapping[str, str] | None = None,
+        timeout: float = TIMEOUT_SECONDS,
+    ) -> GitResult:
         """Run `git <args>`.
 
         Args:
             args: Arguments after `git`.
             stdin: Text to feed on standard input, if any.
+            env: Variables added to the process's own environment, if any.
+            timeout: Seconds git may run (hooks can need longer than a read).
 
         Returns:
             The result, whatever the exit status.
@@ -67,8 +78,9 @@ class GitRunner:
                 input=None if stdin is None else stdin.encode("utf-8"),
                 capture_output=True,
                 check=False,
-                timeout=TIMEOUT_SECONDS,
+                timeout=timeout,
                 cwd=self._working_directory,
+                env=None if env is None else {**os.environ, **env},
             )
         except FileNotFoundError as error:
             raise GitNotAvailableError(
@@ -78,7 +90,7 @@ class GitRunner:
             ) from error
         except subprocess.TimeoutExpired as error:
             raise GitCommandFailedError(
-                f"git did not finish within {TIMEOUT_SECONDS} seconds.",
+                f"git did not finish within {timeout:g} seconds.",
                 {"command": " ".join(command), "returncode": None, "stderr_tail": []},
                 next_steps=[f"Run `{' '.join(command)}` by hand to see why it hangs."],
             ) from error

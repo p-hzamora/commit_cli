@@ -10,7 +10,7 @@ class IStagedChangesReader(abc.ABC):
 
     @abc.abstractmethod
     async def read_staged(self) -> tuple[StagedFile, ...]:
-        """The staged files (added, modified, deleted or renamed).
+        """The staged files (added, modified, deleted or renamed; renames carry `previous_path`).
 
         Raises:
             GitNotAvailableError: git cannot be started.
