@@ -11,6 +11,15 @@ commit, and tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-01
+
+### Fixed
+
+- The test suite now passes on GitHub Actions: help output was colored because Typer forces a
+  terminal when `GITHUB_ACTIONS`, `FORCE_COLOR` or `PY_COLORS` is set. No CLI behaviour change.
+
+## [0.1.0] - 2026-12-01
+
 ### Added
 
 - CLI skeleton: Typer app, `--json` envelope, exit codes, `skills list|get` and the agent
@@ -21,3 +30,9 @@ commit, and tag `vX.Y.Z`.
   temporary index (hooks run, partial staging and unstaged files are preserved).
 - Distribution: `install.sh` (uv, pipx or venv; `--uninstall`), a `pre-commit` hook
   (`.pre-commit-hooks.yaml`) and install docs.
+- CI: GitHub Actions workflow running `make check` and `check-range`, with actions pinned to
+  SHAs.
+
+[Unreleased]: https://github.com/p-hzamora/commit_cli/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/p-hzamora/commit_cli/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/p-hzamora/commit_cli/releases/tag/v0.1.0

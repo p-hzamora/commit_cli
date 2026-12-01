@@ -72,7 +72,7 @@ Add to the consumer repo's `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/p-hzamora/commit_cli
-    rev: v0.1.0
+    rev: v0.1.1
     hooks:
       - id: commit-cli
 ```
