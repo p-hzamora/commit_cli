@@ -101,3 +101,21 @@ type = "forbidden"
 source_modules = ["commit_cli.bounded_context", "commit_cli.shared_kernel"]
 forbidden_modules = ["typer"]
 allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Commits layers point inward"
+type = "layers"
+layers = [
+    "commit_cli.bounded_context.commits.infrastructure",
+    "commit_cli.bounded_context.commits.application",
+    "commit_cli.bounded_context.commits.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Only the git adapter package imports subprocess"
+type = "forbidden"
+source_modules = ["commit_cli"]
+forbidden_modules = ["subprocess"]
+ignore_imports = [
+    "commit_cli.bounded_context.commits.infrastructure.outbound.git.** -> subprocess",
+]
