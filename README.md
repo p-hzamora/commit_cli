@@ -20,7 +20,7 @@ installs that checkout. Upgrade, uninstall, the agent skill and the pre-commit h
 commit-cli check [TITLE] [--file PATH] [--json]       # validate one title
 commit-cli check-range <REV-RANGE> [--json]           # validate every title in a range
 commit-cli plan [--output PATH] [--json]              # plan commits from staged changes
-commit-cli commit --plan PATH [--yes] [--dry-run] [--json]   # coming next
+commit-cli commit --plan PATH [--yes] [--dry-run] [--json]   # create the planned commits
 commit-cli skills list|get
 ```
 

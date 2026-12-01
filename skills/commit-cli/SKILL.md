@@ -1,8 +1,8 @@
 ---
 name: commit-cli
 description: Validate commit titles against the team's commit rules and create commits from staged changes with the `commit-cli` CLI.
-when_to_use: Use when the user asks to commit staged changes, check or fix a commit title, or check the commit titles of a branch or range.
-argument-hint: "[skills get commit-cli]"
+when_to_use: Use when the user asks to commit staged changes (plan the commits, then create them), check or fix a commit title, or check the commit titles of a branch or range.
+argument-hint: "[plan | commit --plan PATH | check | check-range | skills get commit-cli]"
 ---
 
 # commit-cli

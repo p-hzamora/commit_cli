@@ -30,18 +30,25 @@ cases, `COMMITS_2xx` external systems (git, files), `INTERFACE_` bad input at th
 | `COMMITS_001_COMMIT_MESSAGE_RULES_VIOLATED` | 1 | The message breaks at least one of R1 to R6; `metadata.title` and `metadata.violations` (`{rule, message, hint}`). | `check` |
 | `COMMITS_030_INVALID_SCOPE` | 1 | A scope is not at least two lowercase letters `a-z`. | internal checks |
 | `COMMITS_031_INVALID_STAGED_PATH` | 1 | A staged path is blank. | internal checks |
-| `COMMITS_130_NOTHING_STAGED` | 1 | The index holds no change; stage files with `git add`. | `plan` |
+| `COMMITS_060_PLAN_TITLES_INVALID` | 1 | A planned title breaks R1 to R6; `metadata.commits` is `[{index, title, violations}]`; nothing was committed. | `commit` |
+| `COMMITS_130_NOTHING_STAGED` | 1 | The index holds no change; stage files with `git add`. | `plan`, `commit` |
+| `COMMITS_160_PLAN_DOES_NOT_MATCH_STAGED` | 1 | The plan's files differ from the staged files; `metadata.missing` (staged, not planned) and `metadata.extra` (planned, not staged). | `commit` |
+| `COMMITS_161_PLAN_PATH_IN_MULTIPLE_GROUPS` | 1 | A path is listed more than once; `metadata.duplicated`. | `commit` |
 | `COMMITS_201_GIT_NOT_AVAILABLE` | 1 | The `git` executable could not be started. | `check`, `check-range`, `plan` |
 | `COMMITS_202_NOT_A_GIT_REPOSITORY` | 1 | The working directory is not inside a git repository. | `check-range`, `plan` |
 | `COMMITS_203_INVALID_REVISION_RANGE` | 1 | Git rejected the revision range; `metadata.git_error` has its message. | `check-range` |
 | `COMMITS_204_GIT_COMMAND_FAILED` | 1 | A git command failed or timed out, or its output could not be read; `metadata.command`, `returncode`, `stderr_tail`. | `check`, `check-range`, `plan` |
 | `COMMITS_233_UNSUPPORTED_STAGED_CHANGE` | 1 | A staged entry is unmerged (`U`), unknown or malformed; `metadata.status` names it. | `plan` |
 | `COMMITS_234_OUTPUT_FILE_WRITE_FAILED` | 1 | The `--output` file could not be written (permissions, disk). | `plan --output` |
+| `COMMITS_260_COMMIT_FAILED` | 1 | A git step or a hook failed creating a commit; `metadata` has `step`, `returncode`, `stderr_tail`, `committed` and `failed_index`; earlier commits stay. | `commit` |
 | `INTERFACE_001_SKILL_GUIDE_NOT_FOUND` | 2 | `skills get` named a guide this version does not ship. | `skills get` |
 | `INTERFACE_010_CHECK_INPUT_MISSING` | 2 | `check` got neither a TITLE nor `--file`. | `check` |
 | `INTERFACE_011_CHECK_INPUT_CONFLICT` | 2 | `check` got both a TITLE and `--file`. | `check` |
 | `INTERFACE_012_MESSAGE_FILE_UNREADABLE` | 2 | The `--file` path is missing or unreadable; `metadata.path`, `metadata.reason`. | `check` |
 | `INTERFACE_020_OUTPUT_PATH_INVALID` | 2 | `--output` is a directory or its parent folder does not exist. | `plan` |
+| `INTERFACE_030_PLAN_FILE_UNREADABLE` | 2 | The `--plan` file is missing or cannot be read. | `commit` |
+| `INTERFACE_031_PLAN_FILE_INVALID` | 2 | The plan file is not JSON, has a `schema_version` other than 1, or does not match the plan schema. | `commit` |
+| `INTERFACE_032_CONFIRMATION_REQUIRED` | 2 | No `--yes`, and no terminal to ask on (or `--json`). | `commit` |
 
 ## Usage errors
 

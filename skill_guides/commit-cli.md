@@ -39,6 +39,8 @@ for anything not covered here.
 
 - `commit-cli plan [--output PATH] --json`: propose how the staged changes split into commits
   (read-only). Details in "plan" below.
+- `commit-cli commit --plan PATH [--yes] [--dry-run] --json`: create the planned commits. Details
+  in "commit" below.
 - `commit-cli skills list --json` / `commit-cli skills get <name> --json`: the guides this version ships.
 
 ## Title rules
@@ -99,3 +101,44 @@ Errors (branch on `error.code`): `COMMITS_130_NOTHING_STAGED` (stage files, run 
 `COMMITS_204_GIT_COMMAND_FAILED`, `COMMITS_233_UNSUPPORTED_STAGED_CHANGE` (unmerged or unknown
 status), `COMMITS_234_OUTPUT_FILE_WRITE_FAILED` (exit 1), `INTERFACE_020_OUTPUT_PATH_INVALID`
 (exit 2).
+
+## commit
+
+```bash
+commit-cli plan --output plan.json --json
+# edit plan.json: fill every "subject", resolve every null "type" / "scope"
+commit-cli commit --plan plan.json --dry-run --json
+commit-cli commit --plan plan.json --yes --json
+```
+
+Agent loop:
+
+1. `git add` what belongs together, then `plan --output plan.json`.
+2. Edit the file: write each `subject` (imperative, no trailing period), set `type` where it is
+   `null`, set `scope` (lowercase letters only) where it is `null`. Regroup by moving file objects
+   between commits if tests, code and docs should be separate; every staged path must appear in
+   exactly one commit. Do not change `schema_version`.
+3. Show the user the resulting `type(scope): subject` lines and wait for approval.
+4. `commit --plan plan.json --yes --json`. Never skip hooks and never pass `--no-verify` (the tool
+   has no such option). Without `--yes` the command fails with `INTERFACE_032_CONFIRMATION_REQUIRED`
+   (exit 2) because it must not prompt in automation; `--dry-run` previews and writes nothing.
+5. On success `result` is `{dry_run, commits: [{index, sha, title, files}]}`. Report the shas.
+
+Branch on `error.code`:
+
+- `COMMITS_060_PLAN_TITLES_INVALID` (exit 1, nothing committed): `error.metadata.commits` is
+  `[{index, title, violations: [{rule, message, hint}]}]`; fix those commits in the file, retry.
+- `COMMITS_160_PLAN_DOES_NOT_MATCH_STAGED`: `metadata.missing` (staged, not in the plan) and
+  `metadata.extra` (in the plan, not staged). The index changed; run `plan --output` again.
+- `COMMITS_161_PLAN_PATH_IN_MULTIPLE_GROUPS`: `metadata.duplicated`; keep each path in one commit.
+- `COMMITS_260_COMMIT_FAILED`: usually a hook. `metadata.committed` (`[{index, sha, title}]`)
+  stay in the history; `metadata.failed_index` and later commits are still staged;
+  `metadata.stderr_tail` shows why. Fix the cause (do not bypass the hook), run `plan --output`
+  again for what remains, then `commit`.
+- `COMMITS_130_NOTHING_STAGED`, `COMMITS_201` / `202` / `204`: git problems, see `next_steps`.
+- `INTERFACE_030_PLAN_FILE_UNREADABLE`, `INTERFACE_031_PLAN_FILE_INVALID` (exit 2): regenerate the
+  file with `plan --output`.
+- `INTERFACE_032_CONFIRMATION_REQUIRED` (exit 2): add `--yes` after the user approved.
+
+Partially staged files commit only the staged content; unstaged edits and untracked files are left
+alone. Paths that are not valid UTF-8 are not supported.

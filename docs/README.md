@@ -7,8 +7,8 @@ agents and scripts can use it.
 - [install.md](install.md): the install script, upgrade, uninstall, the agent skill, the
   pre-commit hook.
 - [commands/](commands/README.md): one page per command, and the error codes.
-  - [check](commands/check.md), [plan](commands/plan.md), [errors](commands/errors.md);
-    `commit` (`commit-cli commit --plan PATH [--yes] [--dry-run]`) is coming next.
+  - [check](commands/check.md), [plan](commands/plan.md), [commit](commands/commit.md),
+    [errors](commands/errors.md).
 
 The agent-facing command reference is `skill_guides/commit-cli.md` (served by
 `commit-cli skills get commit-cli`); the discovery stub is `skills/commit-cli/SKILL.md`.

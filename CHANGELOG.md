@@ -17,5 +17,7 @@ commit, and tag `vX.Y.Z`.
   skill stub.
 - Validation: `check` and `check-range` enforce the DevOps commit-title regex.
 - Planner: `plan` groups staged changes into commit proposals.
+- Commit: `commit --plan PATH [--yes] [--dry-run]` creates one commit per plan group through a
+  temporary index (hooks run, partial staging and unstaged files are preserved).
 - Distribution: `install.sh` (uv, pipx or venv; `--uninstall`), a `pre-commit` hook
   (`.pre-commit-hooks.yaml`) and install docs.

@@ -71,8 +71,8 @@ COMMIT 2: test(services): <subject>
 ## The `--output` file
 
 A contract of its own: the bare result object (the envelope's `result`, without `ok`), pretty
-JSON with a trailing newline, `schema_version` 1. It is the input of a future
-`commit --plan PATH`, so fields are never renamed within version 1. The file is written after
+JSON with a trailing newline, `schema_version` 1. It is the input of
+[`commit --plan PATH`](commit.md), so fields are never renamed within version 1. The file is written after
 the plan succeeds and before stdout is printed; stdout still prints the plan.
 
 ## How it runs
