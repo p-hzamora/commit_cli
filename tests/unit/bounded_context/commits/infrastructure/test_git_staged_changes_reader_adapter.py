@@ -60,7 +60,7 @@ async def test_read_staged_maps_every_supported_letter(monkeypatch: pytest.Monke
         StagedFile(path="modified.py", status=FileStatus.MODIFIED),
         StagedFile(path="typechange.py", status=FileStatus.MODIFIED),
         StagedFile(path="deleted.py", status=FileStatus.DELETED),
-        StagedFile(path="new.py", status=FileStatus.RENAMED),
+        StagedFile(path="new.py", status=FileStatus.RENAMED, previous_path="old.py"),
         StagedFile(path="copy.py", status=FileStatus.ADDED),
     )
     assert calls == [
