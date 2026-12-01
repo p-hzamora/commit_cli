@@ -51,24 +51,6 @@ class GitCommandFailedError(InfrastructureException):
     __error_code__ = "COMMITS_204_GIT_COMMAND_FAILED"
 
 
-class GitUnavailableError(InfrastructureException):
-    """The `git` executable could not be started (`plan`)."""
-
-    __error_code__ = "COMMITS_230_GIT_UNAVAILABLE"
-
-
-class StagingNotAGitRepositoryError(InfrastructureException):
-    """The working directory is not inside a git repository (`plan`)."""
-
-    __error_code__ = "COMMITS_231_NOT_A_GIT_REPOSITORY"
-
-
-class StagingGitCommandFailedError(InfrastructureException):
-    """A git command exited with an error (`plan`)."""
-
-    __error_code__ = "COMMITS_232_GIT_COMMAND_FAILED"
-
-
 class UnsupportedStagedChangeError(InfrastructureException):
     """A staged entry has a status commit-cli does not plan (unmerged, unknown, broken pairing)."""
 

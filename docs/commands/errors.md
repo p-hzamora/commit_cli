@@ -31,13 +31,10 @@ cases, `COMMITS_2xx` external systems (git, files), `INTERFACE_` bad input at th
 | `COMMITS_030_INVALID_SCOPE` | 1 | A scope is not at least two lowercase letters `a-z`. | internal checks |
 | `COMMITS_031_INVALID_STAGED_PATH` | 1 | A staged path is blank. | internal checks |
 | `COMMITS_130_NOTHING_STAGED` | 1 | The index holds no change; stage files with `git add`. | `plan` |
-| `COMMITS_201_GIT_NOT_AVAILABLE` | 1 | The `git` executable could not be started. | `check`, `check-range` |
-| `COMMITS_202_NOT_A_GIT_REPOSITORY` | 1 | The working directory is not inside a git repository. | `check-range` |
+| `COMMITS_201_GIT_NOT_AVAILABLE` | 1 | The `git` executable could not be started. | `check`, `check-range`, `plan` |
+| `COMMITS_202_NOT_A_GIT_REPOSITORY` | 1 | The working directory is not inside a git repository. | `check-range`, `plan` |
 | `COMMITS_203_INVALID_REVISION_RANGE` | 1 | Git rejected the revision range; `metadata.git_error` has its message. | `check-range` |
-| `COMMITS_204_GIT_COMMAND_FAILED` | 1 | A git command failed or timed out, or its output could not be read. | `check`, `check-range` |
-| `COMMITS_230_GIT_UNAVAILABLE` | 1 | The `git` executable was not found on PATH. | `plan` |
-| `COMMITS_231_NOT_A_GIT_REPOSITORY` | 1 | The current directory is not inside a git repository. | `plan` |
-| `COMMITS_232_GIT_COMMAND_FAILED` | 1 | `git diff --cached` exited with an error; `metadata.stderr_tail` has its last lines. | `plan` |
+| `COMMITS_204_GIT_COMMAND_FAILED` | 1 | A git command failed or timed out, or its output could not be read; `metadata.command`, `returncode`, `stderr_tail`. | `check`, `check-range`, `plan` |
 | `COMMITS_233_UNSUPPORTED_STAGED_CHANGE` | 1 | A staged entry is unmerged (`U`), unknown or malformed; `metadata.status` names it. | `plan` |
 | `COMMITS_234_OUTPUT_FILE_WRITE_FAILED` | 1 | The `--output` file could not be written (permissions, disk). | `plan --output` |
 | `INTERFACE_001_SKILL_GUIDE_NOT_FOUND` | 2 | `skills get` named a guide this version does not ship. | `skills get` |

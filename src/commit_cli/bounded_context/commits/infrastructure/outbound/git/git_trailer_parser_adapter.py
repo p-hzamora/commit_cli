@@ -5,7 +5,7 @@ from pathlib import Path
 from commit_cli.exceptions import GitCommandFailedError
 
 from ....application.ports import ITrailerParser
-from .git_runner import GitResult, GitRunner
+from .git_runner import GitResult, GitRunner, tail_lines
 
 
 class GitTrailerParserAdapter(ITrailerParser):
@@ -39,7 +39,7 @@ class GitTrailerParserAdapter(ITrailerParser):
                 {
                     "command": "git " + " ".join(args),
                     "returncode": result.returncode,
-                    "stderr": result.stderr.strip(),
+                    "stderr_tail": tail_lines(result.stderr),
                 },
                 next_steps=["Run `git interpret-trailers --parse` by hand to see the failure."],
             )

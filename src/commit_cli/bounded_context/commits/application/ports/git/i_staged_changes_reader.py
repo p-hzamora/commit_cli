@@ -13,9 +13,9 @@ class IStagedChangesReader(abc.ABC):
         """The staged files (added, modified, deleted or renamed).
 
         Raises:
-            GitUnavailableError: git cannot be started.
-            StagingNotAGitRepositoryError: The working directory is not in a repository.
-            StagingGitCommandFailedError: git failed reading the index.
+            GitNotAvailableError: git cannot be started.
+            NotAGitRepositoryError: The working directory is not in a repository.
+            GitCommandFailedError: git failed reading the index.
             UnsupportedStagedChangeError: An entry has a status the planner does not handle.
         """
         ...

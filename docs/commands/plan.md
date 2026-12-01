@@ -88,9 +88,9 @@ the plan succeeds and before stdout is printed; stdout still prints the plan.
 | Condition | Code | Exit |
 |---|---|---|
 | Nothing staged (no file written, nothing on stdout) | `COMMITS_130_NOTHING_STAGED` | 1 |
-| `git` not installed | `COMMITS_230_GIT_UNAVAILABLE` | 1 |
-| Not inside a git repository | `COMMITS_231_NOT_A_GIT_REPOSITORY` | 1 |
-| `git diff` failed | `COMMITS_232_GIT_COMMAND_FAILED` | 1 |
+| `git` not installed | `COMMITS_201_GIT_NOT_AVAILABLE` | 1 |
+| Not inside a git repository | `COMMITS_202_NOT_A_GIT_REPOSITORY` | 1 |
+| `git diff` failed | `COMMITS_204_GIT_COMMAND_FAILED` | 1 |
 | Unmerged, unknown or broken entry | `COMMITS_233_UNSUPPORTED_STAGED_CHANGE` | 1 |
 | `--output` is a directory or its parent is missing | `INTERFACE_020_OUTPUT_PATH_INVALID` | 2 |
 | `--output` could not be written | `COMMITS_234_OUTPUT_FILE_WRITE_FAILED` | 1 |

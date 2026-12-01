@@ -5,8 +5,15 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from commit_cli.exceptions import GitCommandFailedError, GitNotAvailableError
+from commit_cli.shared_kernel.domain import JsonValue
 
 TIMEOUT_SECONDS: int = 30
+STDERR_TAIL_LINES: int = 5
+
+
+def tail_lines(text: str) -> list[JsonValue]:
+    """Last lines of a git stream, for error metadata."""
+    return list(text.strip().splitlines()[-STDERR_TAIL_LINES:])
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -72,7 +79,7 @@ class GitRunner:
         except subprocess.TimeoutExpired as error:
             raise GitCommandFailedError(
                 f"git did not finish within {TIMEOUT_SECONDS} seconds.",
-                {"command": " ".join(command), "returncode": None, "stderr": ""},
+                {"command": " ".join(command), "returncode": None, "stderr_tail": []},
                 next_steps=[f"Run `{' '.join(command)}` by hand to see why it hangs."],
             ) from error
         return GitResult(

@@ -64,7 +64,7 @@ class GitCommitHistoryReaderAdapter(ICommitHistoryReader):
         if len(fields) % 2:
             raise GitCommandFailedError(
                 "`git log` printed output that could not be paired into commits.",
-                {"command": "git " + " ".join(args), "returncode": 0, "stderr": ""},
+                {"command": "git " + " ".join(args), "returncode": 0, "stderr_tail": []},
                 next_steps=["Run the command by hand and check for unusual commit messages."],
             )
         return tuple(

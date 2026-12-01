@@ -8,14 +8,15 @@ from pathlib import Path
 from commit_cli.bounded_context.commits.application.ports.git import IStagedChangesReader
 from commit_cli.bounded_context.commits.domain.value_objects import FileStatus, StagedFile
 from commit_cli.exceptions import (
-    GitUnavailableError,
-    StagingGitCommandFailedError,
-    StagingNotAGitRepositoryError,
+    GitCommandFailedError,
+    GitNotAvailableError,
+    NotAGitRepositoryError,
     UnsupportedStagedChangeError,
 )
 
+from .git_runner import tail_lines
+
 _GIT: str = "git"
-_STDERR_TAIL_LINES: int = 5
 _STATUSES: dict[str, FileStatus] = {
     "A": FileStatus.ADDED,
     "M": FileStatus.MODIFIED,
@@ -39,7 +40,7 @@ class GitStagedChangesReaderAdapter(IStagedChangesReader):
     def _read_blocking(self) -> tuple[StagedFile, ...]:
         inside: subprocess.CompletedProcess[bytes] = self._git("rev-parse", "--git-dir")
         if inside.returncode != 0:
-            raise StagingNotAGitRepositoryError(
+            raise NotAGitRepositoryError(
                 f"{str(self._repository_path)!r} is not inside a git repository.",
                 {"path": str(self._repository_path)},
                 next_steps=["Run from inside a git repository."],
@@ -48,10 +49,13 @@ class GitStagedChangesReaderAdapter(IStagedChangesReader):
             "diff", "--cached", "--name-status", "-M", "-z"
         )
         if diff.returncode != 0:
-            tail: list[str] = os.fsdecode(diff.stderr).strip().splitlines()[-_STDERR_TAIL_LINES:]
-            raise StagingGitCommandFailedError(
+            raise GitCommandFailedError(
                 f"`git diff --cached` failed with exit code {diff.returncode}.",
-                {"exit_code": diff.returncode, "stderr_tail": list(tail)},
+                {
+                    "command": "git diff --cached --name-status -M -z",
+                    "returncode": diff.returncode,
+                    "stderr_tail": tail_lines(os.fsdecode(diff.stderr)),
+                },
                 next_steps=[
                     "Fix the git error shown in `stderr_tail`, then run the command again."
                 ],
@@ -67,8 +71,9 @@ class GitStagedChangesReaderAdapter(IStagedChangesReader):
                 check=False,
             )
         except FileNotFoundError as error:
-            raise GitUnavailableError(
-                "The `git` executable was not found.",
+            raise GitNotAvailableError(
+                "The `git` executable could not be started.",
+                {"command": " ".join([_GIT, *args])},
                 next_steps=["Install git, or put it on PATH."],
             ) from error
 

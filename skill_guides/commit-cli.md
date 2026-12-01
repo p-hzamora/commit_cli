@@ -95,7 +95,7 @@ Result (`schema_version` 1):
   still prints the result. The parent folder of `PATH` must exist.
 
 Errors (branch on `error.code`): `COMMITS_130_NOTHING_STAGED` (stage files, run again),
-`COMMITS_230_GIT_UNAVAILABLE`, `COMMITS_231_NOT_A_GIT_REPOSITORY` (run inside a repository),
-`COMMITS_232_GIT_COMMAND_FAILED`, `COMMITS_233_UNSUPPORTED_STAGED_CHANGE` (unmerged or unknown
+`COMMITS_201_GIT_NOT_AVAILABLE`, `COMMITS_202_NOT_A_GIT_REPOSITORY` (run inside a repository),
+`COMMITS_204_GIT_COMMAND_FAILED`, `COMMITS_233_UNSUPPORTED_STAGED_CHANGE` (unmerged or unknown
 status), `COMMITS_234_OUTPUT_FILE_WRITE_FAILED` (exit 1), `INTERFACE_020_OUTPUT_PATH_INVALID`
 (exit 2).
