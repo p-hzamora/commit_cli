@@ -26,6 +26,8 @@ app: typer.Typer = typer.Typer(
     add_completion=False,
     pretty_exceptions_enable=False,
 )
+app.command("check")(commands.check)
+app.command("check-range")(commands.check_range)
 app.add_typer(commands.skills_app, name="skills")
 
 

@@ -11,6 +11,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar, Token
 
 from commit_cli.exceptions import AppException
+from commit_cli.shared_kernel.domain import JsonValue
 from commit_cli.utils import FrozenObject
 
 from .responses import ErrorDetail, ErrorResponse, IRenderableResponse, SuccessResponse
@@ -68,6 +69,17 @@ def emit(result: IRenderableResponse) -> None:
         sys.stdout.write(result.render().rstrip("\n") + "\n")
 
 
+def _render_item(key: str, item: JsonValue) -> str:
+    """One text line for a list item of an error's metadata.
+
+    Violations (`{"rule", "message", "hint"}`) read `  R1: <message> (hint: <hint>)`; any other
+    item keeps the `  key: item` form.
+    """
+    if isinstance(item, dict) and {"rule", "message", "hint"} <= item.keys():
+        return f"  {item['rule']}: {item['message']} (hint: {item['hint']})"
+    return f"  {key}: {item}"
+
+
 def emit_error(error: AppException) -> None:
     """Print a deliberate error as the JSON envelope (stdout) or as text (stderr).
 
@@ -89,7 +101,7 @@ def emit_error(error: AppException) -> None:
     lines: list[str] = [f"error [{error.error_code}]: {error.message}"]
     for key, value in error.metadata.items():
         if isinstance(value, list):
-            lines += [f"  {key}: {item}" for item in value]
+            lines += [_render_item(key, item) for item in value]
         else:
             lines.append(f"  {key}: {value}")
     lines += [f"  next: {step}" for step in error.next_steps]
