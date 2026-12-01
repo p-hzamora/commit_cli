@@ -1,0 +1,7 @@
+- id: commit-cli
+  name: commit-cli (commit title rules)
+  entry: commit-cli check --file
+  language: python
+  stages: [commit-msg]
+  pass_filenames: true
+  always_run: true
