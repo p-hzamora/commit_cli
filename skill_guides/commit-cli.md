@@ -8,10 +8,12 @@ for anything not covered here.
 
 - Always add `--json`. Parse the envelope: `{"ok": true, "result": ...}` or
   `{"ok": false, "error": {"code", "message", "next_steps"}}`. Branch on `error.code`.
-- Exit codes: 0 ok, 1 the operation failed, 2 invalid command line.
-- Error codes start with `COMMITS_` (rules and git: `COMMITS_001`, `COMMITS_201`..`204`) or
-  `INTERFACE_` (command line, exit 2: `INTERFACE_001`, `INTERFACE_010`..`012`). `next_steps` says
-  how to recover. Full list: `docs/commands/errors.md`.
+- Exit codes: 0 ok, 1 the operation failed, 2 invalid command line. One exception to "failed
+  means an error envelope": `check-range` returns `ok: true` with `violating` above 0 and exits 1,
+  as vectra's `sync` does. Read `result`, not only the exit code.
+- Error codes start with `COMMITS_` (domain `0xx`, use cases `1xx`, git and files `2xx`) or
+  `INTERFACE_` (command line, exit 2). `next_steps` says how to recover. Full list:
+  `docs/commands/errors.md`.
 - Never guess commands or flags. If something is not in this guide, run `--help`.
 
 ## Commands
@@ -29,13 +31,17 @@ for anything not covered here.
 - `commit-cli check-range <rev-range> --json` (for CI, e.g. `origin/main..HEAD`): check every
   non-merge commit of the range with the same rules, trailers included. Merge commits are
   skipped and not counted. `result` is `{range, commits: [{sha, title, violations}], checked, violating}`.
-  Unlike `check`, violations are not an error: the envelope is `ok: true` and the exit code is 1
-  when `violating` is above 0, else 0. An empty range gives `checked` 0 and exit 0. Outside a git
+  Unlike `check`, violations are not an error: the envelope is `ok: true` (see Rules for the exit
+  code). An empty range gives `checked` 0 and exit 0. Outside a git
   repository: `COMMITS_202_NOT_A_GIT_REPOSITORY`; git rejects the range:
   `COMMITS_203_INVALID_REVISION_RANGE`; git missing: `COMMITS_201_GIT_NOT_AVAILABLE`; any other
   git failure: `COMMITS_204_GIT_COMMAND_FAILED` (all exit 1).
 
-### Rules
+- `commit-cli plan [--output PATH] --json`: propose how the staged changes split into commits
+  (read-only). Details in "plan" below.
+- `commit-cli skills list --json` / `commit-cli skills get <name> --json`: the guides this version ships.
+
+## Title rules
 
 All rules run on every message and every violation is reported, in this order.
 
@@ -53,4 +59,43 @@ Before the rules the message is normalised: CRLF becomes LF, everything from the
 are dropped, trailing blank lines are stripped. The title is line 1 of what remains. An unknown
 type reports R6 and R1 together.
 
-- `commit-cli skills list --json` / `commit-cli skills get <name> --json`: the guides this version ships.
+## plan
+
+```bash
+commit-cli plan --json
+commit-cli plan --output plan.json --json
+```
+
+`plan` reads the git index (`git diff --cached`) and never writes to git. Unstaged and untracked
+files are ignored. Stage first with `git add`.
+
+Result (`schema_version` 1):
+
+```json
+{"ok": true, "result": {"schema_version": 1, "commits": [
+  {"index": 1, "type": "feat", "scope": "handlers", "subject": "",
+   "files": [{"path": "app/handlers/rule.py", "status": "added"}], "needs_review": []}
+], "staged_count": 1}}
+```
+
+- `commits` come in the order to make them: code groups by scope, then test, config, docs.
+- `files[].status` is `added`, `modified`, `deleted` or `renamed` (a rename lists the new path).
+- `subject` is always `""`. You write it: one imperative sentence ("add rule handler"), no
+  trailing period, then compose `type(scope): subject`.
+- `type` is `null` when the group has modified, deleted or renamed code files. Choose one of
+  `feat`, `fix`, `refactor`, `perf`, `style` from the diff (`git diff --cached -- <files>`).
+- `scope` is `null` when no valid scope could be derived. Choose one yourself.
+- A scope must be lowercase letters only (`[a-z]`, at least two); the DevOps title regex rejects
+  digits, dashes and underscores.
+- `needs_review` lists what you must fill in. Exact strings:
+  - `type: modified files, choose feat/fix/refactor/perf/style`
+  - `scope: no valid scope derived, choose one`
+  An empty list means type and scope are final proposals.
+- `--output PATH` also writes the bare `result` object (not the envelope) as pretty JSON; stdout
+  still prints the result. The parent folder of `PATH` must exist.
+
+Errors (branch on `error.code`): `COMMITS_130_NOTHING_STAGED` (stage files, run again),
+`COMMITS_230_GIT_UNAVAILABLE`, `COMMITS_231_NOT_A_GIT_REPOSITORY` (run inside a repository),
+`COMMITS_232_GIT_COMMAND_FAILED`, `COMMITS_233_UNSUPPORTED_STAGED_CHANGE` (unmerged or unknown
+status), `COMMITS_234_OUTPUT_FILE_WRITE_FAILED` (exit 1), `INTERFACE_020_OUTPUT_PATH_INVALID`
+(exit 2).
