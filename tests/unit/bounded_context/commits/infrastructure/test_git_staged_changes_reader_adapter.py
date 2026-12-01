@@ -11,9 +11,9 @@ from commit_cli.bounded_context.commits.infrastructure.outbound.git import (
 )
 from commit_cli.exceptions import (
     AppException,
-    GitUnavailableError,
-    StagingGitCommandFailedError,
-    StagingNotAGitRepositoryError,
+    GitCommandFailedError,
+    GitNotAvailableError,
+    NotAGitRepositoryError,
     UnsupportedStagedChangeError,
 )
 
@@ -110,9 +110,9 @@ async def test_read_staged_missing_git_is_unavailable(monkeypatch: pytest.Monkey
         raise FileNotFoundError("git")
 
     monkeypatch.setattr(f"{_MODULE}.git_staged_changes_reader_adapter.subprocess.run", run)
-    with pytest.raises(GitUnavailableError) as caught:
+    with pytest.raises(GitNotAvailableError) as caught:
         await _adapter().read_staged()
-    assert caught.value.error_code == "COMMITS_230_GIT_UNAVAILABLE"
+    assert caught.value.error_code == "COMMITS_201_GIT_NOT_AVAILABLE"
     assert isinstance(caught.value.__cause__, FileNotFoundError)
 
 
@@ -120,9 +120,9 @@ async def test_read_staged_rev_parse_failure_is_not_a_repository(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     calls = _stub_git(monkeypatch, rev_parse_code=128)
-    with pytest.raises(StagingNotAGitRepositoryError) as caught:
+    with pytest.raises(NotAGitRepositoryError) as caught:
         await _adapter().read_staged()
-    assert caught.value.error_code == "COMMITS_231_NOT_A_GIT_REPOSITORY"
+    assert caught.value.error_code == "COMMITS_202_NOT_A_GIT_REPOSITORY"
     assert len(calls) == 1
 
 
@@ -131,11 +131,12 @@ async def test_read_staged_diff_failure_carries_stderr_tail(
 ) -> None:
     stderr = "\n".join(f"line {number}" for number in range(1, 8)).encode()
     _stub_git(monkeypatch, diff_code=2, stderr=stderr)
-    with pytest.raises(StagingGitCommandFailedError) as caught:
+    with pytest.raises(GitCommandFailedError) as caught:
         await _adapter().read_staged()
     error: AppException = caught.value
-    assert error.error_code == "COMMITS_232_GIT_COMMAND_FAILED"
+    assert error.error_code == "COMMITS_204_GIT_COMMAND_FAILED"
     assert error.metadata == {
-        "exit_code": 2,
+        "command": "git diff --cached --name-status -M -z",
+        "returncode": 2,
         "stderr_tail": ["line 3", "line 4", "line 5", "line 6", "line 7"],
     }

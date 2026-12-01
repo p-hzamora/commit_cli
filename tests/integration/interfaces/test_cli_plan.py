@@ -205,7 +205,7 @@ def test_plan_outside_a_repository_is_a_git_error(
     monkeypatch.chdir(plain)
     assert run(["plan", "--json"]) == 1
     assert json.loads(capsys.readouterr().out)["error"]["code"] == (
-        "COMMITS_231_NOT_A_GIT_REPOSITORY"
+        "COMMITS_202_NOT_A_GIT_REPOSITORY"
     )
 
 
