@@ -219,6 +219,21 @@ def test_plan_output_with_missing_parent_is_a_usage_error(
     assert not target.exists()
 
 
+def test_plan_output_write_failure_is_exit_1(
+    staged_repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    target = staged_repo.parent / "locked.json"
+    target.write_text("")
+    target.chmod(0o444)
+    try:
+        assert run(["plan", "--json", "--output", str(target)]) == 1
+    finally:
+        target.chmod(0o644)
+    assert json.loads(capsys.readouterr().out)["error"]["code"] == (
+        "COMMITS_234_OUTPUT_FILE_WRITE_FAILED"
+    )
+
+
 def test_plan_help_works_outside_a_repository(
     isolated_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

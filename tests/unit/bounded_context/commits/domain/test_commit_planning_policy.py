@@ -66,6 +66,8 @@ def test_docs_files_form_one_docs_commit_with_alphabetical_scope_tie() -> None:
     [
         pytest.param(["uv.lock", "requirements.txt"], id="lock-and-requirements"),
         pytest.param(["requirements-dev.txt"], id="requirements-only"),
+        pytest.param(["requirements.txt"], id="plain-requirements-only"),
+        pytest.param(["requirements-dev.txt", "uv.lock"], id="dev-requirements-and-lock"),
         pytest.param(["poetry.lock"], id="poetry-lock-only"),
     ],
 )
@@ -77,6 +79,12 @@ def test_dependency_config_is_an_update_commit(paths: list[str]) -> None:
     assert commit.scope is not None
     assert commit.scope.value == "dependencies"
     assert commit.needs_review == ()
+
+
+def test_requirements_with_other_config_is_a_chore() -> None:
+    (commit,) = _POLICY.plan(_added("requirements.txt", "pyproject.toml")).commits
+    assert commit.type is not None
+    assert commit.type.value == "chore"
 
 
 def test_mixed_config_is_a_chore_with_majority_scope() -> None:
