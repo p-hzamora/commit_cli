@@ -9,10 +9,13 @@ from pathlib import Path
 from commit_cli.bounded_context.commits.application.handlers import (
     CheckCommitMessageHandler,
     CheckCommitRangeHandler,
+    ProposeCommitPlanHandler,
 )
 from commit_cli.bounded_context.commits.application.services import CommitMessageChecker
+from commit_cli.bounded_context.commits.domain.policies import CommitPlanningPolicy
 from commit_cli.bounded_context.commits.infrastructure.outbound.git import (
     GitCommitHistoryReaderAdapter,
+    GitStagedChangesReaderAdapter,
     GitTrailerParserAdapter,
 )
 
@@ -24,10 +27,12 @@ class CommitsHandlers:
     Attributes:
         check_message: Handler behind `commit-cli check`.
         check_range: Handler behind `commit-cli check-range`.
+        plan: Handler behind `commit-cli plan`.
     """
 
     check_message: CheckCommitMessageHandler
     check_range: CheckCommitRangeHandler
+    plan: ProposeCommitPlanHandler
 
 
 def build_commits(working_directory: Path | None = None) -> CommitsHandlers:
@@ -44,5 +49,9 @@ def build_commits(working_directory: Path | None = None) -> CommitsHandlers:
         check_message=CheckCommitMessageHandler(checker),
         check_range=CheckCommitRangeHandler(
             GitCommitHistoryReaderAdapter(working_directory), checker
+        ),
+        plan=ProposeCommitPlanHandler(
+            reader=GitStagedChangesReaderAdapter(repository_path=working_directory or Path.cwd()),
+            planning_policy=CommitPlanningPolicy(),
         ),
     )

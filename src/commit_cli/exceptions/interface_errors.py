@@ -25,3 +25,9 @@ class MessageFileUnreadableError(InterfaceException):
     """The file given to `check --file` does not exist or cannot be read."""
 
     __error_code__ = "INTERFACE_012_MESSAGE_FILE_UNREADABLE"
+
+
+class OutputPathInvalidError(InterfaceException):
+    """`--output` names a directory or a file whose parent folder does not exist."""
+
+    __error_code__ = "INTERFACE_020_OUTPUT_PATH_INVALID"

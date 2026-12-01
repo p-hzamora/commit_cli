@@ -1,5 +1,21 @@
-"""Stateless policies that decide whether a commit message follows the rules."""
+"""Stateless policies: commit-message rules, file classification, scope and planning."""
 
 from .commit_message_policy import CommitMessagePolicy
+from .commit_planning_policy import (
+    DEPENDENCIES_SCOPE,
+    NO_SCOPE_REASON,
+    NO_TYPE_REASON,
+    CommitPlanningPolicy,
+)
+from .file_classification_policy import FileClassificationPolicy
+from .scope_policy import ScopePolicy
 
-__all__ = ["CommitMessagePolicy"]
+__all__ = [
+    "DEPENDENCIES_SCOPE",
+    "NO_SCOPE_REASON",
+    "NO_TYPE_REASON",
+    "CommitMessagePolicy",
+    "CommitPlanningPolicy",
+    "FileClassificationPolicy",
+    "ScopePolicy",
+]

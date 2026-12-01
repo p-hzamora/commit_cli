@@ -1,1 +1,1 @@
-"""Commits bounded context: the team's commit-message rules and the checks built on them."""
+"""Commits bounded context: the team's commit-message rules, the checks built on them, and the commit planner."""

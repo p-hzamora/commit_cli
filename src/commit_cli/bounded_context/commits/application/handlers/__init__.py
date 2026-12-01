@@ -5,6 +5,8 @@ from .queries import (
     CheckCommitMessageQuery,
     CheckCommitRangeHandler,
     CheckCommitRangeQuery,
+    ProposeCommitPlanHandler,
+    ProposeCommitPlanQuery,
 )
 
 __all__ = [
@@ -12,4 +14,6 @@ __all__ = [
     "CheckCommitMessageQuery",
     "CheckCommitRangeHandler",
     "CheckCommitRangeQuery",
+    "ProposeCommitPlanHandler",
+    "ProposeCommitPlanQuery",
 ]

@@ -1,6 +1,11 @@
 """Command outputs: each serialises for `--json` and renders text for people."""
 
 from .commit_check_response import CommitCheckResponse, ViolationResponse
+from .commit_plan_response import (
+    CommitPlanResponse,
+    PlannedCommitResponse,
+    PlannedFileResponse,
+)
 from .commit_range_check_response import CommitRangeCheckResponse, CommitRangeItemResponse
 from .error_response import ErrorDetail, ErrorResponse
 from .i_renderable_response import IRenderableResponse
@@ -11,9 +16,12 @@ __all__ = [
     "CommitCheckResponse",
     "CommitRangeCheckResponse",
     "CommitRangeItemResponse",
+    "CommitPlanResponse",
     "ErrorDetail",
     "ErrorResponse",
     "IRenderableResponse",
+    "PlannedCommitResponse",
+    "PlannedFileResponse",
     "SkillGuideListResponse",
     "SkillGuideResponse",
     "SuccessResponse",
