@@ -1,0 +1,31 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: The exact commands, with `--json`, and the staged files or plan file if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: JSON output
+      render: json
+      description: The full `--json` output of the failing command. Remove secrets and private paths first.
+  - type: input
+    id: version
+    attributes:
+      label: Version and OS
+      placeholder: "commit-cli 0.1.1, git 2.47, Python 3.14, macOS 15"
+    validations:
+      required: true

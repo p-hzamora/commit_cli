@@ -40,3 +40,12 @@ Check messages with `commit-cli check "feat: add x"` or, in CI, `commit-cli chec
 
 Every command accepts `--json` and `--help`. Exit codes: 0 ok, 1 the operation failed,
 2 invalid command line.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md),
+and report security problems privately as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)

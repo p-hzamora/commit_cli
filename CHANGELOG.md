@@ -24,6 +24,9 @@ commit, and tag `vX.Y.Z`.
   `$CLAUDE_CONFIG_DIR/skills` or `~/.claude/skills`) and `skills uninstall` removes it, so the
   skill installs without a checkout, Node.js or uv. The stub now ships in the wheel.
 
+- Community files: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `LICENSE`, and issue
+  and pull request templates.
+
 ### Changed
 
 - `install.sh` installs with uv only. When uv is not on `PATH` it says so and downloads a private
