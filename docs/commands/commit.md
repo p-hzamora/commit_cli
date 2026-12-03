@@ -1,4 +1,4 @@
-# `commit-cli commit --plan PATH [--yes] [--dry-run]`
+# `commit-cli commit --plan PATH [--yes] [--dry-run] [--verify]`
 
 Purpose: create one commit per group of a plan, from the staged changes. The input is the file
 `plan --output` wrote (`schema_version` 1) with the `subject` of every commit filled in, and
@@ -17,6 +17,7 @@ commit-cli commit --plan plan.json --yes --json
 | `--plan PATH` | required | The plan file. |
 | `--yes` | off | Create the commits without asking. |
 | `--dry-run` | off | Validate everything, print the commits that would be created, write nothing, never prompt. |
+| `--verify` | off | After each commit, read the stored message back and run R1 to R7; stop with `COMMITS_261_STORED_MESSAGE_CHANGED` if a hook changed it. Never amends or resets. |
 | `--json` | off | JSON envelope. |
 
 Without `--yes` (and without `--dry-run`): on a terminal the planned commits are shown on stderr
@@ -28,9 +29,11 @@ stdout), it fails with `INTERFACE_032_CONFIRMATION_REQUIRED` (exit 2).
 
 1. Reads the plan file (`INTERFACE_030` / `INTERFACE_031`, exit 2).
 2. Builds each title: `type(scope): subject`, or `type: subject` when `scope` is `null`. A `null`
-   type stays empty so the title rules report it. Every title is checked with rules R1 to R6
+   type stays empty so the title rules report it. An optional `body` is appended after
+   a blank line (stripped; ignored when blank). Every full message is checked with rules R1 to R7
    (the same as `check`); any violation fails the whole run before anything is written
-   (`COMMITS_060_PLAN_TITLES_INVALID`, `metadata.commits` = `[{index, title, violations}]`).
+   (`COMMITS_060_PLAN_TITLES_INVALID`, `metadata.commits` = `[{index, title, message, violations}]`).
+   A body must not end with `Key: value` lines: git reads them as trailers and R5 rejects them.
 3. Reads the index. The plan's paths must equal the staged paths exactly and each path may appear in
    one group only (`COMMITS_160`, `COMMITS_161`).
 4. For each group, in plan order, creates the commit through a temporary index file: `HEAD` is
@@ -52,7 +55,7 @@ stdout), it fails with `INTERFACE_032_CONFIRMATION_REQUIRED` (exit 2).
 ```
 
 `sha` is `null` in a dry run. Text output is one line per commit: `<7-char sha> <title>` (a dry run
-prints `(dry-run)` instead of the sha).
+prints `(dry-run)` instead of the sha). A commit with a body also prints the body lines, indented four spaces. Each JSON commit carries the full `message`.
 
 ## Failure cases
 
@@ -61,7 +64,8 @@ prints `(dry-run)` instead of the sha).
 | Plan file missing or unreadable | `INTERFACE_030_PLAN_FILE_UNREADABLE` | 2 |
 | Not JSON, wrong `schema_version`, or not the plan schema | `INTERFACE_031_PLAN_FILE_INVALID` | 2 |
 | No `--yes` and no terminal (or `--json`) | `INTERFACE_032_CONFIRMATION_REQUIRED` | 2 |
-| A planned title breaks a rule | `COMMITS_060_PLAN_TITLES_INVALID` | 1 |
+| A planned message breaks a rule | `COMMITS_060_PLAN_TITLES_INVALID` | 1 |
+| `--verify` and a hook changed a message | `COMMITS_261_STORED_MESSAGE_CHANGED` | 1 |
 | Nothing is staged | `COMMITS_130_NOTHING_STAGED` | 1 |
 | Plan files differ from the staged files | `COMMITS_160_PLAN_DOES_NOT_MATCH_STAGED` (`metadata.missing`, `metadata.extra`) | 1 |
 | A path is listed in more than one group | `COMMITS_161_PLAN_PATH_IN_MULTIPLE_GROUPS` (`metadata.duplicated`) | 1 |

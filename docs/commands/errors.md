@@ -28,10 +28,10 @@ cases, `COMMITS_2xx` external systems (git, files), `SKILLS_2xx` the agent skill
 
 | Code | Exit | Meaning | Raised by |
 |---|---|---|---|
-| `COMMITS_001_COMMIT_MESSAGE_RULES_VIOLATED` | 1 | The message breaks at least one of R1 to R6; `metadata.title` and `metadata.violations` (`{rule, message, hint}`). | `check` |
+| `COMMITS_001_COMMIT_MESSAGE_RULES_VIOLATED` | 1 | The message breaks at least one of R1 to R7; `metadata.title` and `metadata.violations` (`{rule, message, hint}`). | `check` |
 | `COMMITS_030_INVALID_SCOPE` | 1 | A scope is not at least two lowercase letters `a-z`. | internal checks |
 | `COMMITS_031_INVALID_STAGED_PATH` | 1 | A staged path is blank. | internal checks |
-| `COMMITS_060_PLAN_TITLES_INVALID` | 1 | A planned title breaks R1 to R6; `metadata.commits` is `[{index, title, violations}]`; nothing was committed. | `commit` |
+| `COMMITS_060_PLAN_TITLES_INVALID` | 1 | A planned message (title and body) breaks R1 to R7; `metadata.commits` is `[{index, title, message, violations}]`; nothing was committed. | `commit` |
 | `COMMITS_130_NOTHING_STAGED` | 1 | The index holds no change; stage files with `git add`. | `plan`, `commit` |
 | `COMMITS_160_PLAN_DOES_NOT_MATCH_STAGED` | 1 | The plan's files differ from the staged files; `metadata.missing` (staged, not planned) and `metadata.extra` (planned, not staged). | `commit` |
 | `COMMITS_161_PLAN_PATH_IN_MULTIPLE_GROUPS` | 1 | A path is listed more than once; `metadata.duplicated`. | `commit` |
@@ -42,6 +42,7 @@ cases, `COMMITS_2xx` external systems (git, files), `SKILLS_2xx` the agent skill
 | `COMMITS_233_UNSUPPORTED_STAGED_CHANGE` | 1 | A staged entry is unmerged (`U`), unknown or malformed; `metadata.status` names it. | `plan` |
 | `COMMITS_234_OUTPUT_FILE_WRITE_FAILED` | 1 | The `--output` file could not be written (permissions, disk). | `plan --output` |
 | `COMMITS_260_COMMIT_FAILED` | 1 | A git step or a hook failed creating a commit; `metadata` has `step`, `returncode`, `stderr_tail`, `committed` and `failed_index`; earlier commits stay. | `commit` |
+| `COMMITS_261_STORED_MESSAGE_CHANGED` | 1 | With `--verify`, a commit's stored message breaks R1 to R7 (a hook changed it); `metadata` has `committed`, `failed_index`, `sha`, `violations` and `remaining`; the commit is kept, nothing is amended or reset. | `commit` |
 | `SKILLS_201_SKILL_PATH_IS_LINK` | 1 | The skill folder or its `SKILL.md` is a symbolic link; nothing is written through it. `metadata.path`, `metadata.link_target`. | `skills install`, `skills uninstall` |
 | `SKILLS_202_SKILL_WRITE_FAILED` | 1 | The skill stub could not be written or removed (permissions, disk); `metadata.path`. | `skills install`, `skills uninstall` |
 | `INTERFACE_001_SKILL_GUIDE_NOT_FOUND` | 2 | `skills get` named a guide this version does not ship. | `skills get` |

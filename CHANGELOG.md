@@ -13,6 +13,13 @@ commit, and tag `vX.Y.Z`.
 
 ### Added
 
+- `commit --plan` accepts an optional `body` per commit (`plan` writes `"body": null`); the full
+  message is checked and committed, and `commit` output lists it as `message`. Old plan files
+  still load.
+- Rule R7: no line after the title may start with a trailer key (`Co-Authored-By:`, `Signed-off-by:`,
+  `Closes:`, ...). `check`, `check --file` and `check-range` apply it.
+- `commit --verify` re-checks each stored message and stops with
+  `COMMITS_261_STORED_MESSAGE_CHANGED` if a hook changed it.
 - `skills install [--dir PATH]` writes the agent skill stub (default
   `$CLAUDE_CONFIG_DIR/skills` or `~/.claude/skills`) and `skills uninstall` removes it, so the
   skill installs without a checkout, Node.js or uv. The stub now ships in the wheel.

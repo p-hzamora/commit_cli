@@ -39,7 +39,7 @@ for anything not covered here.
 
 - `commit-cli plan [--output PATH] --json`: propose how the staged changes split into commits
   (read-only). Details in "plan" below.
-- `commit-cli commit --plan PATH [--yes] [--dry-run] --json`: create the planned commits. Details
+- `commit-cli commit --plan PATH [--yes] [--dry-run] [--verify] --json`: create the planned commits. Details
   in "commit" below.
 - `commit-cli skills list --json` / `commit-cli skills get <name> --json`: the guides this version ships.
 - `commit-cli skills install [--dir PATH] --json`: write this version's skill stub to
@@ -60,6 +60,7 @@ All rules run on every message and every violation is reported, in this order.
 | R4 | Title is one line: if there is a line 2, it is empty | Blank line before the body |
 | R5 | No trailers (`Co-Authored-By`, `Signed-off-by`, `Closes`, ...), as `git interpret-trailers` sees them | Remove them |
 | R6 | Type is one of `build chore docs feat fix perf refactor style test update` | Use an allowed type |
+| R7 | No line after the title starts with `Co-Authored-By:`, `Signed-off-by:`, `Reviewed-by:`, `Acked-by:`, `Tested-by:`, `Reported-by:`, `Suggested-by:`, `Helped-by:`, `Closes:`, `Fixes:`, `Resolves:`, `Refs:` or `Change-Id:` (any case, leading spaces allowed) | Remove the line; other `Key: value` lines are fine |
 
 Before the rules the message is normalised: CRLF becomes LF, everything from the scissors line
 `# ------------------------ >8 ------------------------` on is dropped, lines starting with `#`
@@ -80,7 +81,7 @@ Result (`schema_version` 1):
 
 ```json
 {"ok": true, "result": {"schema_version": 1, "commits": [
-  {"index": 1, "type": "feat", "scope": "handlers", "subject": "",
+  {"index": 1, "type": "feat", "scope": "handlers", "subject": "", "body": null,
    "files": [{"path": "app/handlers/rule.py", "status": "added"}], "needs_review": []}
 ], "staged_count": 1}}
 ```
@@ -89,6 +90,11 @@ Result (`schema_version` 1):
 - `files[].status` is `added`, `modified`, `deleted` or `renamed` (a rename lists the new path).
 - `subject` is always `""`. You write it: one imperative sentence ("add rule handler"), no
   trailing period, then compose `type(scope): subject`.
+- `body` is `null`; optionally set it to free text. The commit message becomes the title, a blank
+  line and the stripped body. Rules R1 to R7 run on that full message, so a body line starting
+  with a banned trailer key breaks R7. A body must not end with `Key: value` lines either: git
+  reads a final `Key: value` block as trailers and R5 rejects it. Plan files without `body` still
+  load.
 - `type` is `null` when the group has modified, deleted or renamed code files. Choose one of
   `feat`, `fix`, `refactor`, `perf`, `style` from the diff (`git diff --cached -- <files>`).
 - `scope` is `null` when no valid scope could be derived. Choose one yourself.
@@ -124,15 +130,16 @@ Agent loop:
    between commits if tests, code and docs should be separate; every staged path must appear in
    exactly one commit. Do not change `schema_version`.
 3. Show the user the resulting `type(scope): subject` lines and wait for approval.
-4. `commit --plan plan.json --yes --json`. Never skip hooks and never pass `--no-verify` (the tool
+4. `commit --plan plan.json --yes --json` (add `--verify` to re-read each stored message
+   and stop if a hook changed it). Never skip hooks and never pass `--no-verify` (the tool
    has no such option). Without `--yes` the command fails with `INTERFACE_032_CONFIRMATION_REQUIRED`
    (exit 2) because it must not prompt in automation; `--dry-run` previews and writes nothing.
-5. On success `result` is `{dry_run, commits: [{index, sha, title, files}]}`. Report the shas.
+5. On success `result` is `{dry_run, commits: [{index, sha, title, message, files}]}` (`message` is the full text). Report the shas.
 
 Branch on `error.code`:
 
 - `COMMITS_060_PLAN_TITLES_INVALID` (exit 1, nothing committed): `error.metadata.commits` is
-  `[{index, title, violations: [{rule, message, hint}]}]`; fix those commits in the file, retry.
+  `[{index, title, message, violations: [{rule, message, hint}]}]`; fix those commits in the file, retry.
 - `COMMITS_160_PLAN_DOES_NOT_MATCH_STAGED`: `metadata.missing` (staged, not in the plan) and
   `metadata.extra` (in the plan, not staged). The index changed; run `plan --output` again.
 - `COMMITS_161_PLAN_PATH_IN_MULTIPLE_GROUPS`: `metadata.duplicated`; keep each path in one commit.
@@ -140,6 +147,10 @@ Branch on `error.code`:
   stay in the history; `metadata.failed_index` and later commits are still staged;
   `metadata.stderr_tail` shows why. Fix the cause (do not bypass the hook), run `plan --output`
   again for what remains, then `commit`.
+- `COMMITS_261_STORED_MESSAGE_CHANGED` (only with `--verify`, exit 1): a hook rewrote the
+  stored message so it breaks the rules. `metadata`: `committed` (`[{index, sha, title}]`, earlier
+  commits), `failed_index`, `sha` (the commit as stored; nothing is amended or reset),
+  `violations`, `remaining` (indexes still staged). Fix the hook, then plan again for what remains.
 - `COMMITS_130_NOTHING_STAGED`, `COMMITS_201` / `202` / `204`: git problems, see `next_steps`.
 - `INTERFACE_030_PLAN_FILE_UNREADABLE`, `INTERFACE_031_PLAN_FILE_INVALID` (exit 2): regenerate the
   file with `plan --output`.
