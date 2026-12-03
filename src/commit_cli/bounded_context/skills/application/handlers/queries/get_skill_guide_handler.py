@@ -2,12 +2,11 @@
 
 from commit_cli.bounded_context.skills.application.dtos import SkillGuideDTO
 from commit_cli.bounded_context.skills.application.ports import ISkillResourceReader
+from commit_cli.bounded_context.skills.domain import SkillGuide
 from commit_cli.exceptions import SkillGuideNotFoundError
 from commit_cli.shared_kernel.application.handlers import IHandler
 from commit_cli.shared_kernel.domain import JsonValue
 from commit_cli.utils import FrozenObject
-
-from .guide_title import guide_title
 
 
 class GetSkillGuideQuery(FrozenObject):
@@ -53,5 +52,5 @@ class GetSkillGuideHandler(IHandler[GetSkillGuideQuery, SkillGuideDTO]):
                 {"available": available},
                 next_steps=["Run `commit-cli skills list`."],
             )
-        content: str = guides[action.name]
-        return SkillGuideDTO(name=action.name, title=guide_title(content), content=content)
+        guide: SkillGuide = SkillGuide(name=action.name, content=guides[action.name])
+        return SkillGuideDTO(name=guide.name, title=guide.title, content=guide.content)
