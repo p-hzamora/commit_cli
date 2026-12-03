@@ -8,13 +8,15 @@ from commit_cli.bounded_context.skills.application.ports import (
 from commit_cli.shared_kernel.application.handlers import IHandler
 from commit_cli.utils import FrozenObject
 
+from .retired_skill_stubs import remove_retired_stubs
+
 
 class InstallSkillsCommand(FrozenObject):
     """Ask to install every skill stub this version ships."""
 
 
 class InstallSkillsHandler(IHandler[InstallSkillsCommand, tuple[SkillInstallDTO, ...]]):
-    """Writes each stub, skipping those already up to date.
+    """Writes each stub, skipping those already up to date, and removes retired ones.
 
     Args:
         resources: Port that reads the packaged stubs.
@@ -32,7 +34,8 @@ class InstallSkillsHandler(IHandler[InstallSkillsCommand, tuple[SkillInstallDTO,
             action: The command.
 
         Returns:
-            One entry per stub, `created`, `updated` or `unchanged`.
+            One entry per stub, `created`, `updated` or `unchanged`, then one `removed`
+            entry per retired stub removed.
 
         Raises:
             SkillPathIsLinkError: A skill path is a symbolic link.
@@ -48,4 +51,4 @@ class InstallSkillsHandler(IHandler[InstallSkillsCommand, tuple[SkillInstallDTO,
             if status != "unchanged":
                 self._target.write(name, content)
             results.append(SkillInstallDTO(name=name, path=path, status=status))
-        return tuple(results)
+        return (*results, *remove_retired_stubs(self._target))

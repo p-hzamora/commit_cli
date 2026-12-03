@@ -8,7 +8,7 @@
 # commit-cli is installed with uv (https://docs.astral.sh/uv/), which also downloads Python 3.14
 # when the system has none. If uv is not on your PATH, this script first downloads a private copy
 # into $COMMIT_CLI_HOME/uv; your PATH and shell profile are not changed. Then it runs
-# `commit-cli skills install`, which writes the agent skill to ~/.claude/skills/commit-cli.
+# `commit-cli skills install`, which writes the agent skill to ~/.claude/skills/git-commit.
 # Environment variables:
 #   COMMIT_CLI_SOURCE    what to install: a git URL or a local path (default: this checkout
 #                        when run from one, else the GitHub repository)
@@ -99,7 +99,7 @@ install() {
         say "'commit-cli' is not on your PATH. Add this to your shell profile:"
         say "  export PATH=\"$bin_dir:\$PATH\""
     fi
-    say "next: commit-cli skills get commit-cli"
+    say "next: ask your agent to commit, or type /git-commit"
 }
 
 case "${1:-}" in

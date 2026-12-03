@@ -1,8 +1,28 @@
-# commit-cli: guide for agents
+# git-commit: guide for agents
 
-commit-cli validates commit titles against the team's rules and creates commits from staged
-changes. This guide matches the installed commit-cli version. Use `commit-cli <command> --help`
-for anything not covered here.
+The `git-commit` skill drives the `commit-cli` command. commit-cli validates commit titles against
+the team's rules and creates commits from staged changes. This guide matches the installed
+commit-cli version. Use `commit-cli <command> --help` for anything not covered here.
+
+## Workflow
+
+Pick the path from what the user asked:
+
+- **Commit changes** ("commit this", "commit my changes", "commit and push"):
+  1. `git status --porcelain` and `git diff --cached --stat`. If something is staged and the user
+     did not name other files, plan what is staged.
+  2. If nothing is staged, or the user named files or a topic ("commit the auth fix"), propose
+     what to stage: list the paths from `git status` that match the request, leave out unrelated
+     edits and anything that looks like a secret (`.env`, keys, credentials). Show the list and
+     wait for approval, then `git add -- <paths>`. Never `git add -A` or `git add .` without the
+     user's approval of the full list.
+  3. Follow "commit" below: `plan`, fill the plan, show the titles, wait for approval, `commit`.
+  4. Push only if the user asked ("commit and push"): `git push` after the commits succeed. Never
+     force-push.
+- **Check or fix a title**: `check "<title>" --json`; on violations, propose a corrected title
+  and check it again before giving it to the user.
+- **Check a branch**: `check-range <base>..HEAD --json` (default base `origin/main`, or the
+  repository's default branch).
 
 ## Rules
 
@@ -43,8 +63,9 @@ for anything not covered here.
   in "commit" below.
 - `commit-cli skills list --json` / `commit-cli skills get <name> --json`: the guides this version ships.
 - `commit-cli skills install [--dir PATH] --json`: write this version's skill stub to
-  `<dir>/commit-cli/SKILL.md` (default `$CLAUDE_CONFIG_DIR/skills` or `~/.claude/skills`); each
-  `result.skills[]` has `status` `created`, `updated` or `unchanged`. `skills uninstall` removes it
+  `<dir>/git-commit/SKILL.md` (default `$CLAUDE_CONFIG_DIR/skills` or `~/.claude/skills`); each
+  `result.skills[]` has `status` `created`, `updated` or `unchanged`, and a stub from an older
+  version under its old name (`commit-cli`) is `removed`. `skills uninstall` removes them
   (`removed` or `absent`). Both are safe to re-run. A linked skill folder is
   `SKILLS_201_SKILL_PATH_IS_LINK`, a write failure `SKILLS_202_SKILL_WRITE_FAILED` (exit 1).
 
