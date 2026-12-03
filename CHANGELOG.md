@@ -11,6 +11,20 @@ commit, and tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- `skills install [--dir PATH]` writes the agent skill stub (default
+  `$CLAUDE_CONFIG_DIR/skills` or `~/.claude/skills`) and `skills uninstall` removes it, so the
+  skill installs without a checkout, Node.js or uv. The stub now ships in the wheel.
+
+### Changed
+
+- `install.sh` installs with uv only. When uv is not on `PATH` it says so and downloads a private
+  copy into `~/.local/share/commit-cli/uv` (no `PATH` or profile change); `--uninstall` removes it.
+  It also runs `skills install`, and `--uninstall` runs `skills uninstall`. The pipx and venv
+  installers and `COMMIT_CLI_INSTALLER` / `COMMIT_CLI_BIN_DIR` are gone.
+- The skill stub tells agents to install with `install.sh` instead of `uv tool install`.
+
 ## [0.1.1] - 2026-12-01
 
 ### Fixed

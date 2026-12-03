@@ -10,8 +10,10 @@ curl -LsSf https://raw.githubusercontent.com/p-hzamora/commit_cli/main/install.s
 commit-cli --version
 ```
 
-Uses `uv`, else `pipx`, else a private venv (Python 3.14+). From a checkout, `./install.sh`
-installs that checkout. Upgrade, uninstall, the agent skill and the pre-commit hook:
+The installer needs [uv](https://docs.astral.sh/uv/), which also provides Python 3.14. If uv is
+not on your `PATH`, it downloads a private copy first (your `PATH` and shell profile are not
+changed). It then installs the agent skill with `commit-cli skills install`. From a checkout,
+`./install.sh` installs that checkout. Upgrade, uninstall and the pre-commit hook:
 [docs/install.md](docs/install.md).
 
 ## Usage
@@ -21,7 +23,7 @@ commit-cli check [TITLE] [--file PATH] [--json]       # validate one title
 commit-cli check-range <REV-RANGE> [--json]           # validate every title in a range
 commit-cli plan [--output PATH] [--json]              # plan commits from staged changes
 commit-cli commit --plan PATH [--yes] [--dry-run] [--json]   # create the planned commits
-commit-cli skills list|get
+commit-cli skills list|get|install|uninstall
 ```
 
 Per-command pages: [docs/commands](docs/commands/README.md).

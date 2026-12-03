@@ -8,4 +8,5 @@ One page per command. Every command accepts `--json` and `--help`.
 - [commit](commit.md): `commit-cli commit --plan PATH [--yes] [--dry-run] [--json]`.
 - [errors](errors.md): every error code and exit code.
 
-`commit-cli skills list|get` prints the agent guide; see [../install.md](../install.md).
+`commit-cli skills list|get` prints the agent guide; `commit-cli skills install|uninstall [--dir PATH]`
+writes or removes the agent skill stub. See [../install.md](../install.md).

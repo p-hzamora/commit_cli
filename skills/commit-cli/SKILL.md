@@ -12,8 +12,8 @@ This stub finds the CLI and loads the guide that matches the installed version.
 ## 1. Resolve the CLI
 
 Run `commit-cli --version`. If it fails with "command not found", tell the user commit-cli is
-not installed (`uv tool install git+https://github.com/p-hzamora/commit_cli`) and stop. Do not
-try other executables and do not guess commands.
+not installed (`curl -LsSf https://raw.githubusercontent.com/p-hzamora/commit_cli/main/install.sh | sh`)
+and stop. Do not try other executables and do not guess commands.
 
 ## 2. Load the version-matched guide before running any other commit-cli command
 

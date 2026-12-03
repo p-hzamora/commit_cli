@@ -20,7 +20,8 @@ error [COMMITS_130_NOTHING_STAGED]: Nothing is staged.
 ```
 
 Branch on `code`, not on the message. Code groups: `COMMITS_0xx` domain rules, `COMMITS_1xx` use
-cases, `COMMITS_2xx` external systems (git, files), `INTERFACE_` bad input at the CLI. Sources:
+cases, `COMMITS_2xx` external systems (git, files), `SKILLS_2xx` the agent skill files,
+`INTERFACE_` bad input at the CLI. Sources:
 `exceptions/*.py`.
 
 ## Catalogue
@@ -41,6 +42,8 @@ cases, `COMMITS_2xx` external systems (git, files), `INTERFACE_` bad input at th
 | `COMMITS_233_UNSUPPORTED_STAGED_CHANGE` | 1 | A staged entry is unmerged (`U`), unknown or malformed; `metadata.status` names it. | `plan` |
 | `COMMITS_234_OUTPUT_FILE_WRITE_FAILED` | 1 | The `--output` file could not be written (permissions, disk). | `plan --output` |
 | `COMMITS_260_COMMIT_FAILED` | 1 | A git step or a hook failed creating a commit; `metadata` has `step`, `returncode`, `stderr_tail`, `committed` and `failed_index`; earlier commits stay. | `commit` |
+| `SKILLS_201_SKILL_PATH_IS_LINK` | 1 | The skill folder or its `SKILL.md` is a symbolic link; nothing is written through it. `metadata.path`, `metadata.link_target`. | `skills install`, `skills uninstall` |
+| `SKILLS_202_SKILL_WRITE_FAILED` | 1 | The skill stub could not be written or removed (permissions, disk); `metadata.path`. | `skills install`, `skills uninstall` |
 | `INTERFACE_001_SKILL_GUIDE_NOT_FOUND` | 2 | `skills get` named a guide this version does not ship. | `skills get` |
 | `INTERFACE_010_CHECK_INPUT_MISSING` | 2 | `check` got neither a TITLE nor `--file`. | `check` |
 | `INTERFACE_011_CHECK_INPUT_CONFLICT` | 2 | `check` got both a TITLE and `--file`. | `check` |

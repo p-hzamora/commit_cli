@@ -1,35 +1,36 @@
 # Installing commit-cli
 
-commit-cli comes in three parts, installed separately:
+commit-cli comes in three parts. `install.sh` installs the first two:
 
 1. **The `commit-cli` command**, a Python 3.14+ package.
 2. **The agent skill** (`skills/commit-cli/SKILL.md`), which tells coding agents how to use it.
 3. **The pre-commit hook** (optional), to check titles in other repos.
 
-## 1. The command
+## 1. The command and the agent skill
 
 ```bash
 curl -LsSf https://raw.githubusercontent.com/p-hzamora/commit_cli/main/install.sh | sh
 ```
 
-`install.sh` uses the first installer it finds:
+**uv is needed.** `install.sh` installs commit-cli with [uv](https://docs.astral.sh/uv/)
+(`uv tool install`), and uv downloads Python 3.14 if the system has none. You do not have to set
+uv up yourself:
 
-| Installer | When | Where `commit-cli` goes |
-|---|---|---|
-| `uv tool install` | `uv` is on your `PATH` | uv's tool bin dir (usually `~/.local/bin`). uv downloads Python 3.14 if needed. |
-| `pipx install` | no `uv`, but `pipx` and Python 3.14+ are | pipx's bin dir |
-| a private venv | neither, but Python 3.14+ is | `~/.local/share/commit-cli/venv`, launcher symlinked into `~/.local/bin` |
+| Situation | What `install.sh` does |
+|---|---|
+| `uv` is on your `PATH` | uses it |
+| no `uv` | says so, then downloads a private copy into `~/.local/share/commit-cli/uv` with uv's official installer (`UV_UNMANAGED_INSTALL`); your `PATH` and shell profile are not changed |
 
-Git is needed to install from the repository. Run from a checkout (`./install.sh`), it
+`commit-cli` goes to uv's tool bin dir (usually `~/.local/bin`). Then the script runs
+`commit-cli skills install`, which writes the agent skill (part 2). Git is needed to install from
+the repository; `curl` or `wget` to download uv. Run from a checkout (`./install.sh`), it
 installs that checkout.
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `COMMIT_CLI_SOURCE` | this checkout, else `https://github.com/p-hzamora/commit_cli` | git URL or local path |
 | `COMMIT_CLI_REF` | `main` | branch, tag or commit, for a git source |
-| `COMMIT_CLI_INSTALLER` | auto | force `uv`, `pipx` or `venv` |
-| `COMMIT_CLI_HOME` | `~/.local/share/commit-cli` | venv installer only |
-| `COMMIT_CLI_BIN_DIR` | `~/.local/bin` | venv installer only |
+| `COMMIT_CLI_HOME` | `~/.local/share/commit-cli` | where the private uv goes |
 
 Check it:
 
@@ -40,7 +41,7 @@ commit-cli skills get commit-cli
 
 ### Upgrade
 
-Run the installer again; it replaces the existing install.
+Run the installer again; it replaces the command and refreshes the skill.
 
 ### Uninstall
 
@@ -48,22 +49,24 @@ Run the installer again; it replaces the existing install.
 curl -LsSf https://raw.githubusercontent.com/p-hzamora/commit_cli/main/install.sh | sh -s -- --uninstall
 ```
 
-### Manual install
-
-```bash
-uv tool install git+https://github.com/p-hzamora/commit_cli
-pipx install --python python3.14 git+https://github.com/p-hzamora/commit_cli
-```
+It removes the skill (`commit-cli skills uninstall`), the command, and the private uv if the
+installer downloaded one. Pythons uv downloaded stay in uv's cache (`uv python dir`).
 
 ## 2. The agent skill
 
-The skill is a small stub. It finds the command and loads the guide that matches the
-installed version (`commit-cli skills get commit-cli`). Copy it for Claude Code:
+The skill is a small stub (`skills/commit-cli/SKILL.md`, shipped inside the package). It finds
+the command and loads the guide that matches the installed version
+(`commit-cli skills get commit-cli`). `install.sh` installs it; to manage it yourself:
 
 ```bash
-mkdir -p ~/.claude/skills/commit-cli
-cp skills/commit-cli/SKILL.md ~/.claude/skills/commit-cli/SKILL.md
+commit-cli skills install                        # ~/.claude/skills (or $CLAUDE_CONFIG_DIR/skills)
+commit-cli skills install --dir .claude/skills   # this project only, or another agent's folder
+commit-cli skills uninstall [--dir PATH]
 ```
+
+Both are safe to re-run and report `created`, `updated`, `unchanged`, `removed` or `absent`.
+Re-run `skills install` after upgrading so the stub matches the command. They refuse a skill
+folder that is a symbolic link (for example one made by `npx skills add`); remove the link first.
 
 ## 3. The pre-commit hook
 

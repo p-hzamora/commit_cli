@@ -42,6 +42,11 @@ for anything not covered here.
 - `commit-cli commit --plan PATH [--yes] [--dry-run] --json`: create the planned commits. Details
   in "commit" below.
 - `commit-cli skills list --json` / `commit-cli skills get <name> --json`: the guides this version ships.
+- `commit-cli skills install [--dir PATH] --json`: write this version's skill stub to
+  `<dir>/commit-cli/SKILL.md` (default `$CLAUDE_CONFIG_DIR/skills` or `~/.claude/skills`); each
+  `result.skills[]` has `status` `created`, `updated` or `unchanged`. `skills uninstall` removes it
+  (`removed` or `absent`). Both are safe to re-run. A linked skill folder is
+  `SKILLS_201_SKILL_PATH_IS_LINK`, a write failure `SKILLS_202_SKILL_WRITE_FAILED` (exit 1).
 
 ## Title rules
 
