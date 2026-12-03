@@ -2,10 +2,9 @@
 
 from commit_cli.bounded_context.skills.application.dtos import SkillGuideDTO
 from commit_cli.bounded_context.skills.application.ports import ISkillResourceReader
+from commit_cli.bounded_context.skills.domain import SkillGuide
 from commit_cli.shared_kernel.application.handlers import IHandler
 from commit_cli.utils import FrozenObject
-
-from .guide_title import guide_title
 
 
 class ListSkillGuidesQuery(FrozenObject):
@@ -31,7 +30,8 @@ class ListSkillGuidesHandler(IHandler[ListSkillGuidesQuery, tuple[SkillGuideDTO,
         Returns:
             Name and title of each guide, sorted by name.
         """
-        return tuple(
-            SkillGuideDTO(name=name, title=guide_title(content))
+        guides: tuple[SkillGuide, ...] = tuple(
+            SkillGuide(name=name, content=content)
             for name, content in sorted(self._resources.read_guides().items())
         )
+        return tuple(SkillGuideDTO(name=guide.name, title=guide.title) for guide in guides)
