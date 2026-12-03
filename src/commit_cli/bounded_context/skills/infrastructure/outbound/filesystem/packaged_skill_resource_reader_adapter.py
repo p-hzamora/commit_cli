@@ -1,0 +1,39 @@
+"""Adapter: guides and stubs packaged with commit-cli."""
+
+from importlib.resources import files
+from importlib.resources.abc import Traversable
+from pathlib import Path
+
+from commit_cli.bounded_context.skills.application.ports import ISkillResourceReader
+
+GUIDES_FOLDER: str = "skill_guides"
+GUIDES_ROOT: Path = (
+    Path(__file__).resolve().parents[7] / GUIDES_FOLDER
+)  # filesystem/outbound/infrastructure/skills/bounded_context/commit_cli/src/<root>
+GUIDE_SUFFIX: str = ".md"
+STUBS_FOLDER: str = "skills"
+STUBS_ROOT: Path = GUIDES_ROOT.parent / STUBS_FOLDER
+STUB_FILE: str = "SKILL.md"
+
+
+class PackagedSkillResourceReaderAdapter(ISkillResourceReader):
+    """Reads from the installed package (hatch `force-include`), else from the source tree."""
+
+    def read_guides(self) -> dict[str, str]:
+        packaged: Traversable = files("commit_cli").joinpath(GUIDES_FOLDER)
+        folder: Traversable | Path = packaged if packaged.is_dir() else GUIDES_ROOT
+        return {
+            item.name.removesuffix(GUIDE_SUFFIX): item.read_text(encoding="utf-8")
+            for item in folder.iterdir()
+            if item.name.endswith(GUIDE_SUFFIX)
+        }
+
+    def read_stubs(self) -> dict[str, str]:
+        """The skill stubs (`skills/<name>/SKILL.md`)."""
+        packaged: Traversable = files("commit_cli").joinpath(STUBS_FOLDER)
+        folder: Traversable | Path = packaged if packaged.is_dir() else STUBS_ROOT
+        return {
+            item.name: item.joinpath(STUB_FILE).read_text(encoding="utf-8")
+            for item in folder.iterdir()
+            if item.is_dir() and item.joinpath(STUB_FILE).is_file()
+        }

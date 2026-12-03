@@ -32,8 +32,8 @@ from .interface_errors import (
     OutputPathInvalidError,
     PlanFileInvalidError,
     PlanFileUnreadableError,
-    SkillGuideNotFoundError,
 )
+from .skills_errors import SkillGuideNotFoundError, SkillPathIsLinkError, SkillWriteFailedError
 
 __all__ = [
     "AppException",
@@ -63,5 +63,7 @@ __all__ = [
     "PlanPathInMultipleGroupsError",
     "PlanTitlesInvalidError",
     "SkillGuideNotFoundError",
+    "SkillPathIsLinkError",
+    "SkillWriteFailedError",
     "UnsupportedStagedChangeError",
 ]

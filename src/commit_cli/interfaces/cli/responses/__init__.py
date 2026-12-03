@@ -10,7 +10,12 @@ from .commit_plan_response import (
 from .commit_range_check_response import CommitRangeCheckResponse, CommitRangeItemResponse
 from .error_response import ErrorDetail, ErrorResponse
 from .i_renderable_response import IRenderableResponse
-from .skill_guide_response import SkillGuideListResponse, SkillGuideResponse
+from .skill_guide_response import (
+    SkillGuideListResponse,
+    SkillGuideResponse,
+    SkillInstallListResponse,
+    SkillInstallResponse,
+)
 from .success_response import SuccessResponse
 
 __all__ = [
@@ -27,6 +32,8 @@ __all__ = [
     "PlannedFileResponse",
     "SkillGuideListResponse",
     "SkillGuideResponse",
+    "SkillInstallListResponse",
+    "SkillInstallResponse",
     "SuccessResponse",
     "ViolationResponse",
 ]

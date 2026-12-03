@@ -1,4 +1,4 @@
-"""Composition root of the CLI: builds the commits handlers with their git adapters.
+"""Composition root of the CLI: builds the commits and skills handlers with their adapters.
 
 Called inside each command, so `--help` and `skills` never touch git.
 """
@@ -22,6 +22,16 @@ from commit_cli.bounded_context.commits.infrastructure.outbound.git import (
     GitCommitWriterAdapter,
     GitStagedChangesReaderAdapter,
     GitTrailerParserAdapter,
+)
+from commit_cli.bounded_context.skills.application.handlers import (
+    GetSkillGuideHandler,
+    InstallSkillsHandler,
+    ListSkillGuidesHandler,
+    UninstallSkillsHandler,
+)
+from commit_cli.bounded_context.skills.infrastructure.outbound.filesystem import (
+    PackagedSkillResourceReaderAdapter,
+    SkillsDirectoryAdapter,
 )
 
 
@@ -65,4 +75,40 @@ def build_commits(working_directory: Path | None = None) -> CommitsHandlers:
             checker=checker,
             coverage_policy=PlanCoveragePolicy(),
         ),
+    )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SkillsHandlers:
+    """The skills use cases, wired.
+
+    Attributes:
+        list_guides: Handler behind `commit-cli skills list`.
+        get_guide: Handler behind `commit-cli skills get`.
+        install: Handler behind `commit-cli skills install`.
+        uninstall: Handler behind `commit-cli skills uninstall`.
+    """
+
+    list_guides: ListSkillGuidesHandler
+    get_guide: GetSkillGuideHandler
+    install: InstallSkillsHandler
+    uninstall: UninstallSkillsHandler
+
+
+def build_skills(skills_dir: Path | None = None) -> SkillsHandlers:
+    """Wire the skills handlers.
+
+    Args:
+        skills_dir: Agent skills folder; Claude Code's user skills folder when `None`.
+
+    Returns:
+        The handlers, sharing one resource reader and one target folder.
+    """
+    resources = PackagedSkillResourceReaderAdapter()
+    target = SkillsDirectoryAdapter(skills_dir)
+    return SkillsHandlers(
+        list_guides=ListSkillGuidesHandler(resources),
+        get_guide=GetSkillGuideHandler(resources),
+        install=InstallSkillsHandler(resources, target),
+        uninstall=UninstallSkillsHandler(resources, target),
     )
