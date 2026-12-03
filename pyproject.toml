@@ -33,6 +33,7 @@ packages = ["src/commit_cli"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "skill_guides" = "commit_cli/skill_guides"  # `commit-cli skills get` serves them after installation
+"skills" = "commit_cli/skills"  # `commit-cli skills install` copies the stub after installation
 
 [tool.ruff]
 line-length = 100
@@ -118,4 +119,12 @@ source_modules = ["commit_cli"]
 forbidden_modules = ["subprocess"]
 ignore_imports = [
     "commit_cli.bounded_context.commits.infrastructure.outbound.git.** -> subprocess",
+]
+
+[[tool.importlinter.contracts]]
+name = "Skills layers point inward"
+type = "layers"
+layers = [
+    "commit_cli.bounded_context.skills.infrastructure",
+    "commit_cli.bounded_context.skills.application",
 ]
