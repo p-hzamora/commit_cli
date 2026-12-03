@@ -99,3 +99,39 @@ async def test_uninstall_reports_removed_and_absent() -> None:
 
     assert [(item.name, item.status) for item in result] == [("a", "removed"), ("b", "absent")]
     assert target.files == {}
+
+
+RETIRED_STUB: str = "---\nname: commit-cli\ndescription: old\n---\n"
+
+
+async def test_install_removes_the_retired_stub_written_by_commit_cli() -> None:
+    target = FakeTarget({"commit-cli": RETIRED_STUB})
+
+    result = await InstallSkillsHandler(FakeResources(), target).handle(InstallSkillsCommand())
+
+    assert result[-1] == SkillInstallDTO(
+        name="commit-cli", path="/skills/commit-cli/SKILL.md", status="removed"
+    )
+    assert target.files == {"a": "stub-a", "b": "stub-b"}
+
+
+async def test_install_leaves_a_foreign_skill_with_a_retired_name() -> None:
+    target = FakeTarget({"commit-cli": "---\nname: something-else\n---\n"})
+
+    result = await InstallSkillsHandler(FakeResources(), target).handle(InstallSkillsCommand())
+
+    assert [item.name for item in result] == ["a", "b"]
+    assert "commit-cli" in target.files
+
+
+async def test_uninstall_also_removes_the_retired_stub() -> None:
+    target = FakeTarget({"a": "stub-a", "commit-cli": RETIRED_STUB})
+
+    result = await UninstallSkillsHandler(FakeResources(), target).handle(UninstallSkillsCommand())
+
+    assert [(item.name, item.status) for item in result] == [
+        ("a", "removed"),
+        ("b", "absent"),
+        ("commit-cli", "removed"),
+    ]
+    assert target.files == {}
