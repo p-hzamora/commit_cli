@@ -22,16 +22,16 @@ def test_unknown_command_is_a_usage_error() -> None:
     assert run(["nope"]) == 2
 
 
-def test_skills_list_names_the_commit_cli_guide(capsys: pytest.CaptureFixture[str]) -> None:
+def test_skills_list_names_the_git_commit_guide(capsys: pytest.CaptureFixture[str]) -> None:
     assert run(["skills", "list"]) == 0
-    assert capsys.readouterr().out.startswith("commit-cli  commit-cli: guide for agents")
+    assert capsys.readouterr().out.startswith("git-commit  git-commit: guide for agents")
 
 
-def test_skills_get_returns_the_commit_cli_guide(capsys: pytest.CaptureFixture[str]) -> None:
-    assert run(["skills", "get", "commit-cli", "--json"]) == 0
+def test_skills_get_returns_the_git_commit_guide(capsys: pytest.CaptureFixture[str]) -> None:
+    assert run(["skills", "get", "git-commit", "--json"]) == 0
     result = _json(capsys)["result"]
     assert isinstance(result, dict)
-    assert result["title"] == "commit-cli: guide for agents"
+    assert result["title"] == "git-commit: guide for agents"
 
 
 def test_skills_get_unknown_guide_is_a_usage_error_with_next_steps(
@@ -43,7 +43,7 @@ def test_skills_get_unknown_guide_is_a_usage_error_with_next_steps(
     error = envelope["error"]
     assert isinstance(error, dict)
     assert error["code"] == "INTERFACE_001_SKILL_GUIDE_NOT_FOUND"
-    assert error["metadata"] == {"available": ["commit-cli"]}
+    assert error["metadata"] == {"available": ["git-commit"]}
 
 
 def test_skills_get_unknown_guide_prints_text_on_stderr(

@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+import yaml
 
 from commit_cli.bounded_context.skills.infrastructure.outbound.filesystem import (
     PackagedSkillResourceReaderAdapter,
@@ -55,5 +56,14 @@ def test_unwritable_target_raises_write_failed(tmp_path: Path) -> None:
 def test_packaged_reader_finds_the_shipped_guide_and_stub() -> None:
     reader = PackagedSkillResourceReaderAdapter()
 
-    assert "commit-cli" in reader.read_guides()
-    assert "commit-cli" in reader.read_stubs()
+    assert "git-commit" in reader.read_guides()
+    assert "git-commit" in reader.read_stubs()
+
+
+def test_every_shipped_stub_has_parseable_front_matter_naming_its_folder() -> None:
+    for name, content in PackagedSkillResourceReaderAdapter().read_stubs().items():
+        front_matter = yaml.safe_load(content.split("---\n")[1])
+
+        assert front_matter["name"] == name
+        assert isinstance(front_matter["description"], str)
+        assert isinstance(front_matter["when_to_use"], str)
