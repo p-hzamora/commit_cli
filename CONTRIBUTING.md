@@ -54,7 +54,7 @@ import-linter (`make imports`), so a violation fails CI.
 - Imports go through package barrels (`from commit_cli.exceptions import ...`).
 - Tests mirror the source tree under `tests/unit` and `tests/integration`. New behavior
   needs a test; a bug fix needs a test that fails without the fix.
-- When a command, flag or error changes, update `skill_guides/commit-cli.md` too: it is
+- When a command, flag or error changes, update `skill_guides/git-commit.md` too: it is
   the guide agents load at run time.
 
 ## Commits and pull requests

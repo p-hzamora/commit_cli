@@ -3,7 +3,7 @@
 commit-cli comes in three parts. `install.sh` installs the first two:
 
 1. **The `commit-cli` command**, a Python 3.14+ package.
-2. **The agent skill** (`skills/commit-cli/SKILL.md`), which tells coding agents how to use it.
+2. **The agent skill** (`skills/git-commit/SKILL.md`, invoked as `/git-commit`), which tells coding agents how to use it.
 3. **The pre-commit hook** (optional), to check titles in other repos.
 
 ## 1. The command and the agent skill
@@ -36,7 +36,7 @@ Check it:
 
 ```bash
 commit-cli --version
-commit-cli skills get commit-cli
+commit-cli skills get git-commit
 ```
 
 ### Upgrade
@@ -54,9 +54,9 @@ installer downloaded one. Pythons uv downloaded stay in uv's cache (`uv python d
 
 ## 2. The agent skill
 
-The skill is a small stub (`skills/commit-cli/SKILL.md`, shipped inside the package). It finds
+The skill is a small stub (`skills/git-commit/SKILL.md`, shipped inside the package). It finds
 the command and loads the guide that matches the installed version
-(`commit-cli skills get commit-cli`). `install.sh` installs it; to manage it yourself:
+(`commit-cli skills get git-commit`). `install.sh` installs it; to manage it yourself:
 
 ```bash
 commit-cli skills install                        # ~/.claude/skills (or $CLAUDE_CONFIG_DIR/skills)

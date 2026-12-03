@@ -34,6 +34,12 @@ commit, and tag `vX.Y.Z`.
   It also runs `skills install`, and `--uninstall` runs `skills uninstall`. The pipx and venv
   installers and `COMMIT_CLI_INSTALLER` / `COMMIT_CLI_BIN_DIR` are gone.
 - The skill stub tells agents to install with `install.sh` instead of `uv tool install`.
+- The agent skill is now `git-commit` (`/git-commit`); the `commit-cli` command keeps its name.
+  `skills get git-commit` serves the guide. `skills install` and `skills uninstall` remove the
+  old `commit-cli` stub (reported as `removed`) when its front matter says it is ours.
+- The skill triggers on plain requests such as "commit my changes" or "commit and push", and its
+  guide gains a "Workflow" section: when nothing is staged the agent proposes what to stage and
+  waits for approval, and it pushes only when asked.
 
 ## [0.1.1] - 2026-12-01
 
