@@ -40,6 +40,21 @@ class CommitMessage(FrozenObject):
             kept.pop()
         return cls(text="\n".join(kept))
 
+    @staticmethod
+    def compose(title: str, body: str | None) -> str:
+        """Join a title and an optional body into the raw message to commit.
+
+        Args:
+            title: The composed title.
+            body: Free text after the title; `None` or blank for none.
+
+        Returns:
+            `title` alone without a body, else `title`, a blank line and the stripped body.
+        """
+        if body is None or not body.strip():
+            return title
+        return f"{title}\n\n{body.strip()}"
+
     @property
     def lines(self) -> tuple[str, ...]:
         """Lines of the message; empty for an empty message."""

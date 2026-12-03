@@ -22,3 +22,20 @@ SCOPE_LOWERCASE: re.Pattern[str] = re.compile(r"[a-z]+")
 SCOPE_TICKET: re.Pattern[str] = re.compile(r"[A-Z][A-Z]{1,32}-\d+")
 SCISSORS_LINE: str = "# ------------------------ >8 ------------------------"
 EXPECTED_SHAPE: str = "type(scope): subject"
+TRAILER_KEYS: frozenset[str] = frozenset(
+    {
+        "Co-Authored-By",
+        "Signed-off-by",
+        "Reviewed-by",
+        "Acked-by",
+        "Tested-by",
+        "Reported-by",
+        "Suggested-by",
+        "Helped-by",
+        "Closes",
+        "Fixes",
+        "Resolves",
+        "Refs",
+        "Change-Id",
+    }
+)

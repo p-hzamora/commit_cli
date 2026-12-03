@@ -12,3 +12,4 @@ class RuleId(StrEnum):
     R4 = "R4"  # title is one line; the body starts after a blank line
     R5 = "R5"  # no trailers
     R6 = "R6"  # type is one of the allowed types
+    R7 = "R7"  # no banned trailer key at the start of any line after the title

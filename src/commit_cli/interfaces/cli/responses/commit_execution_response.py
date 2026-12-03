@@ -16,17 +16,21 @@ class ExecutedCommitResponse(FrozenObject):
         index: 1-based position in the plan.
         sha: Full hash of the new commit; `None` in a dry run.
         title: The commit title.
+        message: The full commit message (title and body).
         files: Paths the commit contains.
     """
 
     index: int
     sha: str | None
     title: str
+    message: str
     files: tuple[str, ...]
 
     def render(self) -> str:
-        """`<short sha> <title>`."""
-        return f"{self.sha[:SHORT_SHA_LENGTH] if self.sha else DRY_RUN_MARK} {self.title}"
+        """`<short sha> <title>`, then the body lines indented when there is one."""
+        head: str = f"{self.sha[:SHORT_SHA_LENGTH] if self.sha else DRY_RUN_MARK} {self.title}"
+        body: list[str] = self.message.split("\n")[1:]
+        return "\n".join([head, *(f"    {line}".rstrip() for line in body)])
 
 
 class CommitExecutionResponse(IRenderableResponse):

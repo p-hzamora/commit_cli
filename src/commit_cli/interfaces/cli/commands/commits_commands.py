@@ -48,7 +48,9 @@ def is_interactive() -> bool:
     return sys.stdin.isatty() and not output.json_mode()
 
 
-def _command_from(plan_response: CommitPlanResponse, *, dry_run: bool) -> ExecuteCommitPlanCommand:
+def _command_from(
+    plan_response: CommitPlanResponse, *, dry_run: bool, verify_stored: bool
+) -> ExecuteCommitPlanCommand:
     return ExecuteCommitPlanCommand(
         groups=tuple(
             PlannedGroupInput(
@@ -57,10 +59,12 @@ def _command_from(plan_response: CommitPlanResponse, *, dry_run: bool) -> Execut
                 scope=commit.scope,
                 subject=commit.subject,
                 paths=tuple(file.path for file in commit.files),
+                body=commit.body,
             )
             for commit in plan_response.commits
         ),
         dry_run=dry_run,
+        verify_stored=verify_stored,
     )
 
 
@@ -89,13 +93,20 @@ def commit(
         bool,
         typer.Option("--dry-run", help="Validate the plan and show the commits; write nothing."),
     ] = False,
+    verify: Annotated[
+        bool,
+        typer.Option(
+            "--verify",
+            help="Re-check each commit's stored message; stop if a hook changed it.",
+        ),
+    ] = False,
     as_json: JsonOption = False,
 ) -> None:
     """Create one commit per plan group from the staged changes; hooks run."""
     plan_response: CommitPlanResponse = read_plan_file(plan_path)
     handler = bootstrap.build_commits().commit
     preview: CommitPlanExecutionDTO = asyncio.run(
-        handler.handle(_command_from(plan_response, dry_run=True))
+        handler.handle(_command_from(plan_response, dry_run=True, verify_stored=False))
     )
     if dry_run:
         output.emit(CommitExecutionResponse.from_dto(preview))
@@ -112,6 +123,6 @@ def commit(
             )
         _confirm(plan_response)
     result: CommitPlanExecutionDTO = asyncio.run(
-        handler.handle(_command_from(plan_response, dry_run=False))
+        handler.handle(_command_from(plan_response, dry_run=False, verify_stored=verify))
     )
     output.emit(CommitExecutionResponse.from_dto(result))

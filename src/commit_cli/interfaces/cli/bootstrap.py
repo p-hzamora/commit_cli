@@ -73,6 +73,7 @@ def build_commits(working_directory: Path | None = None) -> CommitsHandlers:
             reader=staged_reader,
             writer=GitCommitWriterAdapter(working_directory),
             checker=checker,
+            history=GitCommitHistoryReaderAdapter(working_directory),
             coverage_policy=PlanCoveragePolicy(),
         ),
     )

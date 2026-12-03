@@ -6,7 +6,9 @@ from commit_cli.bounded_context.commits.application.dtos import (
     CommitMessageCheckDTO,
     CommitPlanExecutionDTO,
     ExecutedCommitDTO,
+    RawCommitDTO,
 )
+from commit_cli.bounded_context.commits.application.ports import ICommitHistoryReader
 from commit_cli.bounded_context.commits.application.ports.git import (
     ICommitWriter,
     IStagedChangesReader,
@@ -14,6 +16,7 @@ from commit_cli.bounded_context.commits.application.ports.git import (
 from commit_cli.bounded_context.commits.application.services import CommitMessageChecker
 from commit_cli.bounded_context.commits.domain.policies import PlanCoveragePolicy
 from commit_cli.bounded_context.commits.domain.value_objects import (
+    CommitMessage,
     CommitTitle,
     FileStatus,
     PlanCoverage,
@@ -25,6 +28,7 @@ from commit_cli.exceptions import (
     PlanDoesNotMatchStagedError,
     PlanPathInMultipleGroupsError,
     PlanTitlesInvalidError,
+    StoredMessageChangedError,
 )
 from commit_cli.shared_kernel.application.handlers import IHandler
 from commit_cli.shared_kernel.domain import JsonValue
@@ -42,6 +46,7 @@ class PlannedGroupInput(FrozenObject):
         scope: Commit scope, or `None` for none.
         subject: Description after `": "`.
         paths: Paths of the commit.
+        body: Free text after the title, or `None` for none.
     """
 
     index: int
@@ -49,6 +54,7 @@ class PlannedGroupInput(FrozenObject):
     scope: str | None
     subject: str
     paths: tuple[str, ...]
+    body: str | None = None
 
 
 class ExecuteCommitPlanCommand(FrozenObject):
@@ -57,19 +63,22 @@ class ExecuteCommitPlanCommand(FrozenObject):
     Attributes:
         groups: The commits, in the order to create them.
         dry_run: Validate everything and write nothing.
+        verify_stored: Re-check each commit's stored message and stop if a hook changed it.
     """
 
     groups: tuple[PlannedGroupInput, ...]
     dry_run: bool
+    verify_stored: bool = False
 
 
 class ExecuteCommitPlanHandler(IHandler[ExecuteCommitPlanCommand, CommitPlanExecutionDTO]):
-    """Checks the titles and the coverage, then commits group by group.
+    """Checks the messages and the coverage, then commits group by group.
 
     Args:
         reader: Port to the staged changes.
         writer: Port that creates one commit.
-        checker: Applies the title rules R1 to R6.
+        checker: Applies the message rules R1 to R7.
+        history: Port that reads a stored commit back, for `verify_stored`.
         coverage_policy: Compares the plan with the index.
     """
 
@@ -79,11 +88,13 @@ class ExecuteCommitPlanHandler(IHandler[ExecuteCommitPlanCommand, CommitPlanExec
         reader: IStagedChangesReader,
         writer: ICommitWriter,
         checker: CommitMessageChecker,
+        history: ICommitHistoryReader,
         coverage_policy: PlanCoveragePolicy,
     ) -> None:
         self._reader: IStagedChangesReader = reader
         self._writer: ICommitWriter = writer
         self._checker: CommitMessageChecker = checker
+        self._history: ICommitHistoryReader = history
         self._coverage_policy: PlanCoveragePolicy = coverage_policy
 
     async def handle(self, action: ExecuteCommitPlanCommand) -> CommitPlanExecutionDTO:
@@ -96,13 +107,14 @@ class ExecuteCommitPlanHandler(IHandler[ExecuteCommitPlanCommand, CommitPlanExec
             The commits; their `sha` is `None` in a dry run.
 
         Raises:
-            PlanTitlesInvalidError: A title breaks a rule (nothing was committed).
+            PlanTitlesInvalidError: A message breaks a rule (nothing was committed).
             NothingStagedError: Nothing is staged.
             PlanPathInMultipleGroupsError: A path appears more than once.
             PlanDoesNotMatchStagedError: The plan and the index list different files.
             CommitFailedError: A commit failed; `metadata.committed` lists the earlier ones.
+            StoredMessageChangedError: With `verify_stored`, a stored message breaks a rule.
         """
-        titles: list[str] = self._check_titles(action.groups)
+        titles: list[str] = self._check_messages(action.groups)
         staged: tuple[StagedFile, ...] = await self._reader.read_staged()
         if not staged:
             raise NothingStagedError(
@@ -114,50 +126,102 @@ class ExecuteCommitPlanHandler(IHandler[ExecuteCommitPlanCommand, CommitPlanExec
             return CommitPlanExecutionDTO(
                 dry_run=True,
                 commits=tuple(
-                    ExecutedCommitDTO(index=group.index, sha=None, title=title, files=group.paths)
+                    ExecutedCommitDTO(
+                        index=group.index,
+                        sha=None,
+                        title=title,
+                        message=CommitMessage.compose(title, group.body),
+                        files=group.paths,
+                    )
                     for group, title in zip(action.groups, titles, strict=True)
                 ),
             )
         by_path: dict[str, StagedFile] = {file.path: file for file in staged}
         done: list[ExecutedCommitDTO] = []
-        for group, title in zip(action.groups, titles, strict=True):
+        for position, (group, title) in enumerate(zip(action.groups, titles, strict=True)):
+            message: str = CommitMessage.compose(title, group.body)
             try:
                 sha: str = await self._writer.commit_group(
                     paths=group.paths,
                     removed_paths=self._removed_paths(group.paths, by_path),
-                    title=title,
+                    message=message,
                 )
             except CommitFailedError as error:
                 self._explain_partial_failure(error, group.index, done)
                 raise
+            if action.verify_stored:
+                self._verify_stored(sha, group.index, action.groups[position + 1 :], done)
             done.append(
-                ExecutedCommitDTO(index=group.index, sha=sha, title=title, files=group.paths)
+                ExecutedCommitDTO(
+                    index=group.index, sha=sha, title=title, message=message, files=group.paths
+                )
             )
         return CommitPlanExecutionDTO(dry_run=False, commits=tuple(done))
 
-    def _check_titles(self, groups: Sequence[PlannedGroupInput]) -> list[str]:
+    def _check_messages(self, groups: Sequence[PlannedGroupInput]) -> list[str]:
         titles: list[str] = []
         invalid: list[JsonValue] = []
         for group in groups:
             title: str = CommitTitle.compose(group.type, group.scope, group.subject)
+            message: str = CommitMessage.compose(title, group.body)
             titles.append(title)
-            result: CommitMessageCheckDTO = self._checker.check(title)
+            result: CommitMessageCheckDTO = self._checker.check(message)
             if result.violations:
-                violations: list[JsonValue] = [
-                    {"rule": item.rule, "message": item.message, "hint": item.hint}
-                    for item in result.violations
-                ]
-                invalid.append({"index": group.index, "title": title, "violations": violations})
+                invalid.append(
+                    {
+                        "index": group.index,
+                        "title": title,
+                        "message": message,
+                        "violations": self._violations_json(result),
+                    }
+                )
         if invalid:
             raise PlanTitlesInvalidError(
-                f"{len(invalid)} planned commit title(s) break the rules; nothing was committed.",
+                f"{len(invalid)} planned commit message(s) break the rules; nothing was committed.",
                 {"commits": invalid},
                 next_steps=[
-                    "Fix `type`, `scope` and `subject` of the listed commits in the plan file.",
+                    "Fix `type`, `scope`, `subject` and `body` of the listed commits in the plan file.",
                     "Expected shape: `type(scope): subject`; run `commit-cli commit --plan` again.",
                 ],
             )
         return titles
+
+    @staticmethod
+    def _violations_json(result: CommitMessageCheckDTO) -> list[JsonValue]:
+        return [
+            {"rule": item.rule, "message": item.message, "hint": item.hint}
+            for item in result.violations
+        ]
+
+    def _verify_stored(
+        self,
+        sha: str,
+        failed_index: int,
+        remaining: Sequence[PlannedGroupInput],
+        done: Sequence[ExecutedCommitDTO],
+    ) -> None:
+        stored: tuple[RawCommitDTO, ...] = self._history.read(f"{sha}^!")
+        result: CommitMessageCheckDTO = self._checker.check(stored[0].message if stored else "")
+        if not result.violations:
+            return
+        raise StoredMessageChangedError(
+            f"The stored message of commit {failed_index} ({sha[:7]}) breaks the rules; "
+            "a hook changed it.",
+            {
+                "committed": [
+                    {"index": item.index, "sha": item.sha, "title": item.title} for item in done
+                ],
+                "failed_index": failed_index,
+                "sha": sha,
+                "violations": self._violations_json(result),
+                "remaining": [group.index for group in remaining],
+            },
+            next_steps=[
+                f"Commit {failed_index} stays in the history as stored; nothing was amended or reset.",
+                "Commits after it are still staged. Fix the hook that rewrote the message.",
+                "Run `commit-cli plan --output PLAN.json` again for what remains, then `commit`.",
+            ],
+        )
 
     def _check_coverage(
         self, groups: Sequence[PlannedGroupInput], staged: Sequence[StagedFile]

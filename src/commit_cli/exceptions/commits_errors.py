@@ -85,3 +85,9 @@ class CommitFailedError(InfrastructureException):
     """Creating a commit failed (a git step or a hook); earlier commits of the plan stay."""
 
     __error_code__ = "COMMITS_260_COMMIT_FAILED"
+
+
+class StoredMessageChangedError(InfrastructureException):
+    """A commit's stored message breaks the rules (a hook changed it); later groups stay staged."""
+
+    __error_code__ = "COMMITS_261_STORED_MESSAGE_CHANGED"

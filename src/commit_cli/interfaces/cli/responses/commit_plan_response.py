@@ -30,6 +30,7 @@ class PlannedCommitResponse(FrozenObject):
         subject: Always empty; the agent writes it.
         files: The files, sorted by path.
         needs_review: Reasons the agent has to fill in `type` or `scope`.
+        body: Optional free text after the title; `None` until the agent writes one.
     """
 
     index: int
@@ -38,6 +39,7 @@ class PlannedCommitResponse(FrozenObject):
     subject: str
     files: tuple[PlannedFileResponse, ...]
     needs_review: tuple[str, ...]
+    body: str | None = None
 
     def render(self) -> str:
         """The commit as text."""
@@ -76,6 +78,7 @@ class CommitPlanResponse(IRenderableResponse):
                     subject="",
                     files=tuple(PlannedFileResponse.model_validate(file) for file in commit.files),
                     needs_review=commit.needs_review,
+                    body=None,
                 )
                 for position, commit in enumerate(dto.commits, start=1)
             ),

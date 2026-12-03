@@ -1,4 +1,4 @@
-"""The commit-message policy: rules R1 to R6."""
+"""The commit-message policy: rules R1 to R7."""
 
 import re
 from collections.abc import Sequence
@@ -9,15 +9,20 @@ from ..commit_rules import (
     EXPECTED_SHAPE,
     SCOPE_LOWERCASE,
     SCOPE_TICKET,
+    TRAILER_KEYS,
 )
 from ..value_objects import CommitMessage, CommitTitle, RuleId, Violation
+
+_BANNED_TRAILER_LINE: re.Pattern[str] = re.compile(
+    r"\s*(?:" + "|".join(re.escape(key) for key in sorted(TRAILER_KEYS)) + r"):", re.IGNORECASE
+)
 
 
 class CommitMessagePolicy:
     """Decides which rules a message breaks. Pure: trailers arrive already parsed."""
 
     def evaluate(self, message: CommitMessage, trailers: Sequence[str]) -> tuple[Violation, ...]:
-        """Run every rule and report every violation, in the order R1 to R6.
+        """Run every rule and report every violation, in the order R1 to R7.
 
         Args:
             message: The normalised message.
@@ -35,6 +40,7 @@ class CommitMessagePolicy:
             self._r4(message),
             self._r5(trailers),
             self._r6(parts),
+            self._r7(message),
         )
         return tuple(violation for violation in checks if violation is not None)
 
@@ -98,4 +104,17 @@ class CommitMessagePolicy:
             rule=RuleId.R6,
             message=f"Type {parts.type_token!r} is not allowed.",
             hint="Use one of: " + ", ".join(ALLOWED_TYPES) + ".",
+        )
+
+    @staticmethod
+    def _r7(message: CommitMessage) -> Violation | None:
+        offending: list[str] = [
+            line for line in message.lines[1:] if _BANNED_TRAILER_LINE.match(line)
+        ]
+        if not offending:
+            return None
+        return Violation(
+            rule=RuleId.R7,
+            message="Message has banned trailer lines: " + "; ".join(offending) + ".",
+            hint="Remove the line; trailers are not allowed anywhere in the message.",
         )

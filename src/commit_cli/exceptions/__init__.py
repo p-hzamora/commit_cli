@@ -21,6 +21,7 @@ from .commits_errors import (
     PlanDoesNotMatchStagedError,
     PlanPathInMultipleGroupsError,
     PlanTitlesInvalidError,
+    StoredMessageChangedError,
     UnsupportedStagedChangeError,
 )
 from .exit_code_enum import ExitCodeEnum
@@ -62,6 +63,7 @@ __all__ = [
     "PlanFileUnreadableError",
     "PlanPathInMultipleGroupsError",
     "PlanTitlesInvalidError",
+    "StoredMessageChangedError",
     "SkillGuideNotFoundError",
     "SkillPathIsLinkError",
     "SkillWriteFailedError",

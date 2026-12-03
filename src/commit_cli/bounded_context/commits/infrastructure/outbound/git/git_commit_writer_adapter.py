@@ -34,13 +34,15 @@ class GitCommitWriterAdapter(ICommitWriter):
         self._runner: GitRunner = GitRunner(working_directory)
 
     async def commit_group(
-        self, *, paths: Sequence[str], removed_paths: Sequence[str], title: str
+        self, *, paths: Sequence[str], removed_paths: Sequence[str], message: str
     ) -> str:
         return await asyncio.to_thread(
-            self._commit_blocking, tuple(paths), tuple(removed_paths), title
+            self._commit_blocking, tuple(paths), tuple(removed_paths), message
         )
 
-    def _commit_blocking(self, paths: tuple[str, ...], removed: tuple[str, ...], title: str) -> str:
+    def _commit_blocking(
+        self, paths: tuple[str, ...], removed: tuple[str, ...], message: str
+    ) -> str:
         step: str = "git-path"
         try:
             index_path: Path = self._real_index_path()
@@ -56,7 +58,7 @@ class GitCommitWriterAdapter(ICommitWriter):
                 self._ok(
                     step,
                     self._runner.run(
-                        ["commit", "-q", "-m", title], env=env, timeout=COMMIT_TIMEOUT_SECONDS
+                        ["commit", "-q", "-m", message], env=env, timeout=COMMIT_TIMEOUT_SECONDS
                     ),
                 )
             step = "rev-parse"
