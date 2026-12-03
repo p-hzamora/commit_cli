@@ -8,13 +8,15 @@ from commit_cli.bounded_context.skills.application.ports import (
 from commit_cli.shared_kernel.application.handlers import IHandler
 from commit_cli.utils import FrozenObject
 
+from .retired_skill_stubs import remove_retired_stubs
+
 
 class UninstallSkillsCommand(FrozenObject):
     """Ask to remove every skill stub this version ships."""
 
 
 class UninstallSkillsHandler(IHandler[UninstallSkillsCommand, tuple[SkillInstallDTO, ...]]):
-    """Removes each stub that is installed.
+    """Removes each stub that is installed, retired ones included.
 
     Args:
         resources: Port that reads the packaged stubs (their names).
@@ -32,7 +34,8 @@ class UninstallSkillsHandler(IHandler[UninstallSkillsCommand, tuple[SkillInstall
             action: The command.
 
         Returns:
-            One entry per stub, `removed` or `absent`.
+            One entry per stub, `removed` or `absent`, then one `removed` entry per
+            retired stub removed.
 
         Raises:
             SkillPathIsLinkError: A skill path is a symbolic link.
@@ -43,4 +46,4 @@ class UninstallSkillsHandler(IHandler[UninstallSkillsCommand, tuple[SkillInstall
             path: str = self._target.locate(name)
             status: str = "removed" if self._target.remove(name) else "absent"
             results.append(SkillInstallDTO(name=name, path=path, status=status))
-        return tuple(results)
+        return (*results, *remove_retired_stubs(self._target))
