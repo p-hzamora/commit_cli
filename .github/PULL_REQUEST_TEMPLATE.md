@@ -11,6 +11,6 @@ commit messages cannot carry trailers. -->
 
 - [ ] `make check` passes locally
 - [ ] Tests added or updated
-- [ ] Docs updated (`README.md`, `docs/`, `skill_guides/commit-cli.md`) if behavior changed
+- [ ] Docs updated (`README.md`, `docs/`, `skill_guides/git-commit.md`) if behavior changed
 - [ ] `CHANGELOG.md` has a line under `Unreleased` for user-visible changes
 - [ ] Commit titles pass `commit-cli check-range origin/main..HEAD`

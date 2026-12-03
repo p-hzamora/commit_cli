@@ -10,5 +10,5 @@ agents and scripts can use it.
   - [check](commands/check.md), [plan](commands/plan.md), [commit](commands/commit.md),
     [errors](commands/errors.md).
 
-The agent-facing command reference is `skill_guides/commit-cli.md` (served by
-`commit-cli skills get commit-cli`); the discovery stub is `skills/commit-cli/SKILL.md`.
+The agent-facing command reference is `skill_guides/git-commit.md` (served by
+`commit-cli skills get git-commit`); the discovery stub is `skills/git-commit/SKILL.md`.
