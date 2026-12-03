@@ -46,6 +46,29 @@ def _plan(repo: Repo, groups: list[Group], name: str = "plan.json") -> Path:
     return path
 
 
+def _body_plan(repo: Repo, body: str | None, name: str = "plan.json") -> Path:
+    commit = {
+        "index": 1,
+        "type": "feat",
+        "scope": "core",
+        "subject": "add rule",
+        "files": [{"path": "src/rule.py", "status": "added"}],
+        "needs_review": [],
+        "body": body,
+    }
+    path = repo.path.parent / name
+    path.write_text(
+        json.dumps({"schema_version": 1, "staged_count": 1, "commits": [commit]}), encoding="utf-8"
+    )
+    return path
+
+
+def _install_hook(repo: Path, script: str) -> None:
+    hook = repo / ".git" / "hooks" / "commit-msg"
+    hook.write_text(script, encoding="utf-8")
+    hook.chmod(hook.stat().st_mode | stat.S_IXUSR)
+
+
 def _two_groups() -> list[Group]:
     return [
         ("feat", "core", "add rule", [("src/rule.py", "added")]),
@@ -428,3 +451,84 @@ def test_is_interactive_needs_a_terminal_and_text_mode(monkeypatch: pytest.Monke
     assert commits_commands.is_interactive() is True
     monkeypatch.setattr(commits_commands.output, "json_mode", lambda: True)
     assert commits_commands.is_interactive() is False
+
+
+def test_body_is_committed_with_the_title(
+    initial: Repo, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _write(initial, "src/rule.py", _body("rule"))
+    initial.git("add", ".")
+    plan = _body_plan(initial, "Why: the rule was missing.\n\nSecond paragraph.")
+
+    assert run(["commit", "--plan", str(plan), "--yes", "--json"]) == 0
+
+    expected = "feat(core): add rule\n\nWhy: the rule was missing.\n\nSecond paragraph."
+    assert initial.git("log", "-1", "--format=%B") == expected
+    result = _envelope(capsys)["result"]
+    assert isinstance(result, dict)
+    assert result["commits"][0]["message"] == expected  # type: ignore[index]
+
+
+def test_dry_run_shows_the_full_message(initial: Repo, capsys: pytest.CaptureFixture[str]) -> None:
+    _write(initial, "src/rule.py", _body("rule"))
+    initial.git("add", ".")
+    plan = _body_plan(initial, "line one\nline two")
+
+    assert run(["commit", "--plan", str(plan), "--dry-run"]) == 0
+
+    assert (
+        capsys.readouterr().out == "(dry-run) feat(core): add rule\n\n    line one\n    line two\n"
+    )
+
+
+def test_banned_trailer_in_body_is_rejected(
+    initial: Repo, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _write(initial, "src/rule.py", _body("rule"))
+    initial.git("add", ".")
+    plan = _body_plan(initial, "text\nCo-Authored-By: X <x@y.z>\nmore")
+    head = initial.git("rev-parse", "HEAD")
+
+    assert run(["commit", "--plan", str(plan), "--yes", "--json"]) == 1
+
+    error = _error(capsys)
+    assert error["code"] == "COMMITS_060_PLAN_TITLES_INVALID"
+    assert initial.git("rev-parse", "HEAD") == head
+
+
+SIGNOFF_HOOK = '#!/bin/sh\nprintf "\\nSigned-off-by: Hook <hook@example.com>\\n" >> "$1"\n'
+
+
+def test_verify_stored_stops_when_a_hook_changes_the_message(
+    initial: Repo, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _install_hook(initial.path, SIGNOFF_HOOK)
+    _write(initial, "src/rule.py", _body("rule"))
+    _write(initial, "docs/rule.md", _body("doc"))
+    initial.git("add", ".")
+    plan = _plan(initial, _two_groups())
+
+    assert run(["commit", "--plan", str(plan), "--yes", "--verify", "--json"]) == 1
+
+    error = _error(capsys)
+    assert error["code"] == "COMMITS_261_STORED_MESSAGE_CHANGED"
+    metadata = error["metadata"]
+    assert isinstance(metadata, dict)
+    assert metadata["committed"] == []
+    assert metadata["failed_index"] == 1
+    assert metadata["sha"] == initial.git("rev-parse", "HEAD")
+    assert metadata["remaining"] == [2]
+    assert {item["rule"] for item in metadata["violations"]} == {"R5", "R7"}
+    assert initial.git("diff", "--cached", "--name-only") == "docs/rule.md"
+    assert initial.git("rev-list", "--count", "HEAD") == "2"
+
+
+def test_without_verify_stored_the_hooked_commit_succeeds(initial: Repo) -> None:
+    _install_hook(initial.path, SIGNOFF_HOOK)
+    _write(initial, "src/rule.py", _body("rule"))
+    initial.git("add", ".")
+    plan = _plan(initial, [("feat", "core", "add rule", [("src/rule.py", "added")])])
+
+    assert run(["commit", "--plan", str(plan), "--yes"]) == 0
+
+    assert "Signed-off-by: Hook" in initial.git("log", "-1", "--format=%B")

@@ -2,7 +2,7 @@
 
 import pytest
 
-from commit_cli.bounded_context.commits.domain.value_objects import CommitTitle
+from commit_cli.bounded_context.commits.domain.value_objects import CommitMessage, CommitTitle
 
 pytestmark = pytest.mark.unit
 
@@ -20,3 +20,16 @@ pytestmark = pytest.mark.unit
 )
 def test_compose(type_token: str | None, scope: str | None, subject: str, expected: str) -> None:
     assert CommitTitle.compose(type_token, scope, subject) == expected
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        pytest.param(None, "feat: x", id="none"),
+        pytest.param("", "feat: x", id="empty"),
+        pytest.param("  \n ", "feat: x", id="blank"),
+        pytest.param("\n why\nmore \n", "feat: x\n\nwhy\nmore", id="stripped"),
+    ],
+)
+def test_compose_message(body: str | None, expected: str) -> None:
+    assert CommitMessage.compose("feat: x", body) == expected

@@ -66,7 +66,7 @@ def test_check_reports_trailers_with_real_git(capsys: pytest.CaptureFixture[str]
     metadata = _dict(_dict(_envelope(capsys)["error"])["metadata"])
     violations = metadata["violations"]
     assert isinstance(violations, list)
-    assert [_dict(item)["rule"] for item in violations] == ["R5"]
+    assert [_dict(item)["rule"] for item in violations] == ["R5", "R7"]
 
 
 def test_check_body_without_trailers_passes() -> None:
@@ -175,7 +175,7 @@ def test_check_range_flags_trailers_in_history(
     assert isinstance(commits, list)
     violations = _dict(commits[0])["violations"]
     assert isinstance(violations, list)
-    assert [_dict(item)["rule"] for item in violations] == ["R5"]
+    assert [_dict(item)["rule"] for item in violations] == ["R5", "R7"]
 
 
 def test_check_range_outside_a_repository(

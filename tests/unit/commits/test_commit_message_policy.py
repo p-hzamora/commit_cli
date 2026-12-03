@@ -1,4 +1,4 @@
-"""Rules R1..R6: each positive and negative, the edge-case table, and the output order."""
+"""Rules R1..R7: each positive and negative, the edge-case table, and the output order."""
 
 import pytest
 
@@ -57,7 +57,7 @@ def test_r5_positive_and_negative() -> None:
     violations = CommitMessagePolicy().evaluate(
         CommitMessage.from_raw(f"feat: x\n\n{TRAILER}"), (TRAILER,)
     )
-    assert [item.rule for item in violations] == [RuleId.R5]
+    assert [item.rule for item in violations] == [RuleId.R5, RuleId.R7]
     assert TRAILER in violations[0].message
 
 
@@ -90,7 +90,7 @@ def test_edge_case_table(raw: str, expected: list[str]) -> None:
 
 
 def test_edge_case_trailer_after_blank_line() -> None:
-    assert rules(f"feat: x\n\n{TRAILER}", (TRAILER,)) == ["R5"]
+    assert rules(f"feat: x\n\n{TRAILER}", (TRAILER,)) == ["R5", "R7"]
 
 
 def test_violations_come_in_rule_order() -> None:

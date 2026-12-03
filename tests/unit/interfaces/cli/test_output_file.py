@@ -67,6 +67,7 @@ def test_write_result_file_writes_pretty_bare_result(tmp_path: Path) -> None:
                 "subject": "",
                 "files": [{"path": "core/a.py", "status": "added"}],
                 "needs_review": [],
+                "body": None,
             }
         ],
         "staged_count": 1,

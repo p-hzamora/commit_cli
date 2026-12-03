@@ -96,6 +96,7 @@ def _commit(
         "subject": "",
         "files": [{"path": path, "status": status} for path, status in files],
         "needs_review": needs_review,
+        "body": None,
     }
 
 

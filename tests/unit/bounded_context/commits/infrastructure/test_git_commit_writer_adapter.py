@@ -22,7 +22,7 @@ async def test_timeout_becomes_commit_failed(
     monkeypatch.setattr(_RUN, run)
     with pytest.raises(CommitFailedError) as caught:
         await GitCommitWriterAdapter(tmp_path).commit_group(
-            paths=["a"], removed_paths=[], title="feat: x"
+            paths=["a"], removed_paths=[], message="feat: x"
         )
     assert caught.value.error_code == "COMMITS_260_COMMIT_FAILED"
     assert caught.value.metadata["step"] == "git-path"
@@ -38,7 +38,7 @@ async def test_failing_step_reports_stdout_when_stderr_is_empty(
     monkeypatch.setattr(_RUN, run)
     with pytest.raises(CommitFailedError) as caught:
         await GitCommitWriterAdapter(tmp_path).commit_group(
-            paths=["a"], removed_paths=[], title="feat: x"
+            paths=["a"], removed_paths=[], message="feat: x"
         )
     assert caught.value.metadata == {
         "step": "git-path",
