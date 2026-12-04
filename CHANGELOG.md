@@ -24,6 +24,12 @@ commit, and tag `vX.Y.Z`.
   `$CLAUDE_CONFIG_DIR/skills` or `~/.claude/skills`) and `skills uninstall` removes it, so the
   skill installs without a checkout, Node.js or uv. The stub now ships in the wheel.
 
+- `hook install|uninstall claude-code [--yes] [--settings PATH]` registers or removes a Claude Code
+  `PreToolUse` guard (preview by default; `--yes` writes, with a `.bak-<timestamp>` backup when
+  the file changes). `hook claude-code` is the guard itself: it denies every raw `git commit`
+  (`--amend` included) with a pointer to the `git-commit` skill, prints nothing otherwise, and
+  always exits 0. New error codes `HOOKS_201_SETTINGS_INVALID` and `HOOKS_202_SETTINGS_WRITE_FAILED`.
+
 - Community files: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `LICENSE`, and issue
   and pull request templates.
 

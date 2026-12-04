@@ -1,10 +1,11 @@
 # Installing commit-cli
 
-commit-cli comes in three parts. `install.sh` installs the first two:
+commit-cli comes in four parts. `install.sh` installs the first two:
 
 1. **The `commit-cli` command**, a Python 3.14+ package.
 2. **The agent skill** (`skills/git-commit/SKILL.md`, invoked as `/git-commit`), which tells coding agents how to use it.
-3. **The pre-commit hook** (optional), to check titles in other repos.
+3. **The agent guard** (optional), which blocks raw `git commit` from Claude Code.
+4. **The pre-commit hook** (optional), to check titles in other repos.
 
 ## 1. The command and the agent skill
 
@@ -68,7 +69,23 @@ Both are safe to re-run and report `created`, `updated`, `unchanged`, `removed` 
 Re-run `skills install` after upgrading so the stub matches the command. They refuse a skill
 folder that is a symbolic link (for example one made by `npx skills add`); remove the link first.
 
-## 3. The pre-commit hook
+## 3. The agent guard (optional)
+
+An agent that commits with plain `git commit` skips the commit rules. The guard is a Claude Code
+`PreToolUse` hook that denies every raw `git commit` (`--amend` included) and points the agent
+to the `git-commit` skill. It never touches commits made by hand in a terminal.
+
+```bash
+commit-cli hook install claude-code              # preview: shows what would change
+commit-cli hook install claude-code --yes        # write ~/.claude/settings.json (or $CLAUDE_CONFIG_DIR)
+commit-cli hook install claude-code --settings .claude/settings.json --yes   # this project only
+commit-cli hook uninstall claude-code --yes      # remove only commit-cli's handler
+```
+
+The install is idempotent, keeps every other setting and hook, and writes a
+`settings.json.bak-<timestamp>` copy only when the file changes. See [hook](commands/hook.md).
+
+## 4. The pre-commit hook
 
 Add to the consumer repo's `.pre-commit-config.yaml`:
 
