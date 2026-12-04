@@ -9,10 +9,14 @@ Add every user-visible change under `Unreleased` as you make it. To release: ren
 `Unreleased` to the new version and date, bump `version` in `pyproject.toml`, run `uv lock`,
 commit, and tag `vX.Y.Z`.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-04
 
 ### Added
 
+- `update check [--json]` compares the installed version with `project.version` in main's
+  `pyproject.toml` and reports `up_to_date`, `behind`, `ahead` or `unknown` (with a `reason` when
+  the lookup fails; 3 second timeout). When `behind`, `next_steps` lists the installer and
+  `skills install`. It never fails: always exit 0, no new error codes.
 - `commit --plan` accepts an optional `body` per commit (`plan` writes `"body": null`); the full
   message is checked and committed, and `commit` output lists it as `message`. Old plan files
   still load.

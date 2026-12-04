@@ -1,6 +1,6 @@
 [project]
 name = "commit-cli"
-version = "0.1.1"
+version = "0.2.0"
 description = "Validate, plan and create commits that follow the team's commit-title rules."
 readme = "README.md"
 license = "MIT"
@@ -147,4 +147,23 @@ modules = [
     "commit_cli.bounded_context.commits",
     "commit_cli.bounded_context.skills",
     "commit_cli.bounded_context.hooks",
+    "commit_cli.bounded_context.update",
+]
+
+[[tool.importlinter.contracts]]
+name = "Update layers point inward"
+type = "layers"
+layers = [
+    "commit_cli.bounded_context.update.infrastructure",
+    "commit_cli.bounded_context.update.application",
+    "commit_cli.bounded_context.update.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Only the http adapter package imports urllib.request"
+type = "forbidden"
+source_modules = ["commit_cli"]
+forbidden_modules = ["urllib"]  # external packages are checked at their root
+ignore_imports = [
+    "commit_cli.bounded_context.update.infrastructure.outbound.http.** -> urllib",
 ]
