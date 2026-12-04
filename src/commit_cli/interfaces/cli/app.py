@@ -31,6 +31,7 @@ app.command("check-range")(commands.check_range)
 app.command("plan")(commands.plan)
 app.command("commit")(commands.commit)
 app.add_typer(commands.skills_app, name="skills")
+app.add_typer(commands.hook_app, name="hook")
 
 
 def _print_version(enabled: bool) -> None:
