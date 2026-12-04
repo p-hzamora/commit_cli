@@ -130,3 +130,21 @@ layers = [
     "commit_cli.bounded_context.skills.infrastructure",
     "commit_cli.bounded_context.skills.application",
 ]
+
+[[tool.importlinter.contracts]]
+name = "Hooks layers point inward"
+type = "layers"
+layers = [
+    "commit_cli.bounded_context.hooks.infrastructure",
+    "commit_cli.bounded_context.hooks.application",
+    "commit_cli.bounded_context.hooks.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Bounded contexts are independent"
+type = "independence"
+modules = [
+    "commit_cli.bounded_context.commits",
+    "commit_cli.bounded_context.skills",
+    "commit_cli.bounded_context.hooks",
+]
