@@ -8,6 +8,7 @@ One page per command. Every command accepts `--json` and `--help`.
 - [commit](commit.md): `commit-cli commit --plan PATH [--yes] [--dry-run] [--verify] [--json]`.
 - [hook](hook.md): `commit-cli hook install|uninstall claude-code [--yes] [--settings PATH] [--json]`
   and the `commit-cli hook claude-code` guard Claude Code runs.
+- [update](update.md): `commit-cli update check [--json]`, whether a newer commit-cli is published.
 - [errors](errors.md): every error code and exit code.
 
 `commit-cli skills list|get` prints the agent guide; `commit-cli skills install|uninstall [--dir PATH]`
