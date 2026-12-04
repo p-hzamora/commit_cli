@@ -1,4 +1,4 @@
-"""Composition root of the CLI: builds the commits, skills and hooks handlers with their adapters.
+"""Composition root of the CLI: builds the commits, skills, hooks and update handlers with their adapters.
 
 Called inside each command, so `--help` and `skills` never touch git.
 """
@@ -45,6 +45,12 @@ from commit_cli.bounded_context.skills.application.handlers import (
 from commit_cli.bounded_context.skills.infrastructure.outbound.filesystem import (
     PackagedSkillResourceReaderAdapter,
     SkillsDirectoryAdapter,
+)
+from commit_cli.bounded_context.update.application.handlers import CheckForUpdateHandler
+from commit_cli.bounded_context.update.application.ports import IPublishedVersionReader
+from commit_cli.bounded_context.update.domain.policies import UpdateAssessmentPolicy
+from commit_cli.bounded_context.update.infrastructure.outbound.http import (
+    GithubPyprojectPublishedVersionAdapter,
 )
 
 
@@ -160,4 +166,31 @@ def build_hooks(settings_path: Path | None = None) -> HooksHandlers:
         plan=PlanAgentHooksHandler(registry),
         apply=ApplyAgentHooksHandler(registry),
         protocol=ClaudeCodeHookProtocolAdapter(),
+    )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class UpdateHandlers:
+    """The update use cases, wired.
+
+    Attributes:
+        check: Handler behind `commit-cli update check`.
+    """
+
+    check: CheckForUpdateHandler
+
+
+def build_update(reader: IPublishedVersionReader | None = None) -> UpdateHandlers:
+    """Wire the update handlers.
+
+    Args:
+        reader: Source of the published version; main's `pyproject.toml` on GitHub when `None`.
+
+    Returns:
+        The handlers.
+    """
+    return UpdateHandlers(
+        check=CheckForUpdateHandler(
+            reader or GithubPyprojectPublishedVersionAdapter(), UpdateAssessmentPolicy()
+        )
     )

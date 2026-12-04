@@ -32,6 +32,7 @@ app.command("plan")(commands.plan)
 app.command("commit")(commands.commit)
 app.add_typer(commands.skills_app, name="skills")
 app.add_typer(commands.hook_app, name="hook")
+app.add_typer(commands.update_app, name="update")
 
 
 def _print_version(enabled: bool) -> None:

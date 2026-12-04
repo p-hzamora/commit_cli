@@ -18,6 +18,7 @@ from .skill_guide_response import (
     SkillInstallResponse,
 )
 from .success_response import SuccessResponse
+from .update_check_response import UpdateCheckResponse
 
 __all__ = [
     "AgentHooksResponse",
@@ -37,5 +38,6 @@ __all__ = [
     "SkillInstallListResponse",
     "SkillInstallResponse",
     "SuccessResponse",
+    "UpdateCheckResponse",
     "ViolationResponse",
 ]
