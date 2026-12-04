@@ -69,6 +69,12 @@ Pick the path from what the user asked:
   (`removed` or `absent`). Both are safe to re-run. A linked skill folder is
   `SKILLS_201_SKILL_PATH_IS_LINK`, a write failure `SKILLS_202_SKILL_WRITE_FAILED` (exit 1).
 
+- `commit-cli hook install|uninstall claude-code [--yes] [--settings PATH] --json`: register or
+  remove the guard that denies raw `git commit` in Claude Code (preview without `--yes`). Invalid
+  settings JSON is `HOOKS_201_SETTINGS_INVALID`, a write failure `HOOKS_202_SETTINGS_WRITE_FAILED`.
+  When the guard is installed, a raw `git commit` (including `--amend`) is denied: never retry it
+  or work around it; run `plan`, then `commit --plan`. `commit-cli commit` is not affected.
+
 ## Title rules
 
 All rules run on every message and every violation is reported, in this order.

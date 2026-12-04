@@ -20,7 +20,7 @@ error [COMMITS_130_NOTHING_STAGED]: Nothing is staged.
 ```
 
 Branch on `code`, not on the message. Code groups: `COMMITS_0xx` domain rules, `COMMITS_1xx` use
-cases, `COMMITS_2xx` external systems (git, files), `SKILLS_2xx` the agent skill files,
+cases, `COMMITS_2xx` external systems (git, files), `SKILLS_2xx` the agent skill files, `HOOKS_2xx` the agent settings file,
 `INTERFACE_` bad input at the CLI. Sources:
 `exceptions/*.py`.
 
@@ -45,6 +45,8 @@ cases, `COMMITS_2xx` external systems (git, files), `SKILLS_2xx` the agent skill
 | `COMMITS_261_STORED_MESSAGE_CHANGED` | 1 | With `--verify`, a commit's stored message breaks R1 to R7 (a hook changed it); `metadata` has `committed`, `failed_index`, `sha`, `violations` and `remaining`; the commit is kept, nothing is amended or reset. | `commit` |
 | `SKILLS_201_SKILL_PATH_IS_LINK` | 1 | The skill folder or its `SKILL.md` is a symbolic link; nothing is written through it. `metadata.path`, `metadata.link_target`. | `skills install`, `skills uninstall` |
 | `SKILLS_202_SKILL_WRITE_FAILED` | 1 | The skill stub could not be written or removed (permissions, disk); `metadata.path`. | `skills install`, `skills uninstall` |
+| `HOOKS_201_SETTINGS_INVALID` | 1 | The agent settings file is not valid JSON or not a JSON object; it is left untouched; `metadata.path`. | `hook install`, `hook uninstall` |
+| `HOOKS_202_SETTINGS_WRITE_FAILED` | 1 | The settings file or its backup could not be written (permissions, disk); `metadata.path`. | `hook install --yes`, `hook uninstall --yes` |
 | `INTERFACE_001_SKILL_GUIDE_NOT_FOUND` | 2 | `skills get` named a guide this version does not ship. | `skills get` |
 | `INTERFACE_010_CHECK_INPUT_MISSING` | 2 | `check` got neither a TITLE nor `--file`. | `check` |
 | `INTERFACE_011_CHECK_INPUT_CONFLICT` | 2 | `check` got both a TITLE and `--file`. | `check` |

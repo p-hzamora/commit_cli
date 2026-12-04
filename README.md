@@ -24,6 +24,7 @@ commit-cli check-range <REV-RANGE> [--json]           # validate every title in 
 commit-cli plan [--output PATH] [--json]              # plan commits from staged changes
 commit-cli commit --plan PATH [--yes] [--dry-run] [--json]   # create the planned commits
 commit-cli skills list|get|install|uninstall
+commit-cli hook install|uninstall claude-code [--yes] [--settings PATH] [--json]   # guard agents from raw `git commit`
 ```
 
 Per-command pages: [docs/commands](docs/commands/README.md).
