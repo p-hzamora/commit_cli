@@ -1,5 +1,6 @@
 """Command outputs: each serialises for `--json` and renders text for people."""
 
+from .agent_hooks_response import AgentHooksResponse
 from .commit_check_response import CommitCheckResponse, ViolationResponse
 from .commit_execution_response import CommitExecutionResponse, ExecutedCommitResponse
 from .commit_plan_response import (
@@ -19,6 +20,7 @@ from .skill_guide_response import (
 from .success_response import SuccessResponse
 
 __all__ = [
+    "AgentHooksResponse",
     "CommitCheckResponse",
     "CommitExecutionResponse",
     "CommitRangeCheckResponse",

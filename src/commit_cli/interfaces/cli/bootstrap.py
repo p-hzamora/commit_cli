@@ -1,4 +1,4 @@
-"""Composition root of the CLI: builds the commits and skills handlers with their adapters.
+"""Composition root of the CLI: builds the commits, skills and hooks handlers with their adapters.
 
 Called inside each command, so `--help` and `skills` never touch git.
 """
@@ -22,6 +22,19 @@ from commit_cli.bounded_context.commits.infrastructure.outbound.git import (
     GitCommitWriterAdapter,
     GitStagedChangesReaderAdapter,
     GitTrailerParserAdapter,
+)
+from commit_cli.bounded_context.hooks.application.handlers import (
+    ApplyAgentHooksHandler,
+    GuardRawGitCommitHandler,
+    PlanAgentHooksHandler,
+)
+from commit_cli.bounded_context.hooks.domain.policies import RawGitCommitPolicy
+from commit_cli.bounded_context.hooks.infrastructure.inbound import (
+    ClaudeCodeHookProtocolAdapter,
+    IAgentHookProtocol,
+)
+from commit_cli.bounded_context.hooks.infrastructure.outbound.agent_settings import (
+    ClaudeCodeSettingsAdapter,
 )
 from commit_cli.bounded_context.skills.application.handlers import (
     GetSkillGuideHandler,
@@ -112,4 +125,39 @@ def build_skills(skills_dir: Path | None = None) -> SkillsHandlers:
         get_guide=GetSkillGuideHandler(resources),
         install=InstallSkillsHandler(resources, target),
         uninstall=UninstallSkillsHandler(resources, target),
+    )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class HooksHandlers:
+    """The hooks use cases, wired.
+
+    Attributes:
+        guard: Handler behind `commit-cli hook claude-code`.
+        plan: Handler behind `commit-cli hook install|uninstall` without `--yes`.
+        apply: Handler behind `commit-cli hook install|uninstall --yes`.
+        protocol: The agent's hook protocol (payload in, reply out).
+    """
+
+    guard: GuardRawGitCommitHandler
+    plan: PlanAgentHooksHandler
+    apply: ApplyAgentHooksHandler
+    protocol: IAgentHookProtocol
+
+
+def build_hooks(settings_path: Path | None = None) -> HooksHandlers:
+    """Wire the hooks handlers for Claude Code.
+
+    Args:
+        settings_path: Claude Code settings file; its user settings when `None`.
+
+    Returns:
+        The handlers, sharing one settings adapter.
+    """
+    registry = ClaudeCodeSettingsAdapter(settings_path)
+    return HooksHandlers(
+        guard=GuardRawGitCommitHandler(RawGitCommitPolicy()),
+        plan=PlanAgentHooksHandler(registry),
+        apply=ApplyAgentHooksHandler(registry),
+        protocol=ClaudeCodeHookProtocolAdapter(),
     )

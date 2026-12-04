@@ -25,6 +25,7 @@ from .commits_errors import (
     UnsupportedStagedChangeError,
 )
 from .exit_code_enum import ExitCodeEnum
+from .hooks_errors import HooksSettingsInvalidError, HooksSettingsWriteFailedError
 from .interface_errors import (
     CheckInputConflictError,
     CheckInputMissingError,
@@ -48,6 +49,8 @@ __all__ = [
     "ExitCodeEnum",
     "GitCommandFailedError",
     "GitNotAvailableError",
+    "HooksSettingsInvalidError",
+    "HooksSettingsWriteFailedError",
     "InfrastructureException",
     "InterfaceException",
     "InvalidRevisionRangeError",
