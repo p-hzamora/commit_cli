@@ -74,6 +74,9 @@ Pick the path from what the user asked:
   settings JSON is `HOOKS_201_SETTINGS_INVALID`, a write failure `HOOKS_202_SETTINGS_WRITE_FAILED`.
   When the guard is installed, a raw `git commit` (including `--amend`) is denied: never retry it
   or work around it; run `plan`, then `commit --plan`. `commit-cli commit` is not affected.
+- `commit-cli update check --json`: is a newer commit-cli published? `result.verdict` is
+  `up_to_date`, `behind`, `ahead` or `unknown` (always exit 0). When `behind`, tell the user and
+  show `result.next_steps`; do not upgrade on your own.
 
 ## Title rules
 

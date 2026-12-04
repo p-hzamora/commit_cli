@@ -13,7 +13,7 @@ commit-cli --version
 The installer needs [uv](https://docs.astral.sh/uv/), which also provides Python 3.14. If uv is
 not on your `PATH`, it downloads a private copy first (your `PATH` and shell profile are not
 changed). It then installs the agent skill with `commit-cli skills install`. From a checkout,
-`./install.sh` installs that checkout. Upgrade, uninstall and the pre-commit hook:
+`./install.sh` installs that checkout. Upgrade (`commit-cli update check` tells you when one is due), uninstall and the pre-commit hook:
 [docs/install.md](docs/install.md).
 
 ## Usage
@@ -24,6 +24,7 @@ commit-cli check-range <REV-RANGE> [--json]           # validate every title in 
 commit-cli plan [--output PATH] [--json]              # plan commits from staged changes
 commit-cli commit --plan PATH [--yes] [--dry-run] [--json]   # create the planned commits
 commit-cli skills list|get|install|uninstall
+commit-cli update check [--json]                      # is a newer commit-cli published?
 commit-cli hook install|uninstall claude-code [--yes] [--settings PATH] [--json]   # guard agents from raw `git commit`
 ```
 

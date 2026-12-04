@@ -42,7 +42,8 @@ commit-cli skills get git-commit
 
 ### Upgrade
 
-Run the installer again; it replaces the command and refreshes the skill.
+Run `commit-cli update check` to see whether a newer version is published. To upgrade, run the
+installer again; it replaces the command and refreshes the skill.
 
 ### Uninstall
 
